@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glaze Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#F1F3EF; --surface:#FBFCFA; --surface-2:#E7EBE4;
+  --line:#D4DACE; --line-soft:#E3E8DF;
+  --ink:#1B211E; --ink-2:#49534D; --muted:#77827A;
+  --accent:#2E6F62; --accent-soft:#7FA99B; --accent-wash:#E1EAE4;
+  --hi:#A6482A; --hi-w:#F4E3DC;
+  --mid:#8E6B18; --mid-w:#F2EBD8;
+  --lo:#3F7264; --lo-w:#E1EAE4;
+  --like:#B0432F;
+  --ring:rgba(27,33,30,.16);
+  --f-d:"Noto Serif SC","Songti SC",Georgia,serif;
+  --f-b:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --f-m:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#13171A; --surface:#1A2023; --surface-2:#232B2E;
+  --line:#333D40; --line-soft:#283134;
+  --ink:#E6ECE8; --ink-2:#B2BDB7; --muted:#87928B;
+  --accent:#7FBBA9; --accent-soft:#4C8878; --accent-wash:#1D2C29;
+  --hi:#E28C67; --hi-w:#33211B; --mid:#D2AC58; --mid-w:#2E2718;
+  --lo:#7FBBA9; --lo-w:#1D2C29; --like:#E0785C;
+  --ring:rgba(230,236,232,.22);
+}}
+:root[data-theme="dark"]{
+  --ground:#13171A; --surface:#1A2023; --surface-2:#232B2E;
+  --line:#333D40; --line-soft:#283134;
+  --ink:#E6ECE8; --ink-2:#B2BDB7; --muted:#87928B;
+  --accent:#7FBBA9; --accent-soft:#4C8878; --accent-wash:#1D2C29;
+  --hi:#E28C67; --hi-w:#33211B; --mid:#D2AC58; --mid-w:#2E2718;
+  --lo:#7FBBA9; --lo-w:#1D2C29; --like:#E0785C;
+  --ring:rgba(230,236,232,.22);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-b);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 26px}
+@media(max-width:640px){.wrap{padding:0 15px}}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+h1,h2,h3{text-wrap:balance}
+
+.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--accent-wash),transparent 82%),var(--ground);padding-top:30px}
+.brandrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+h1{font-family:var(--f-d);font-weight:700;font-size:27px;margin:0;letter-spacing:.02em}
+.lang{display:flex;border:1px solid var(--line);border-radius:100px;overflow:hidden;margin-left:auto}
+.lang button{background:none;border:none;padding:5px 13px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--ground);font-weight:500}
+.sub{color:var(--muted);font-size:13px;margin:0 0 20px;font-weight:300}
+.savebar{font-family:var(--f-m);font-size:11px;color:var(--muted);margin:0 0 14px;min-height:16px}
+.savebar b{color:var(--accent);font-weight:500}
+.savebar.err b{color:var(--hi)}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:none;border-bottom:2px solid transparent;padding:10px 14px;font-size:13.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav button:hover{color:var(--ink-2)}
+nav button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+nav button .n{font-family:var(--f-m);font-size:11px;opacity:.75;margin-left:5px}
+
+main{padding:32px 0 80px}
+.panel[hidden]{display:none!important}
+h2{font-family:var(--f-d);font-weight:700;font-size:20px;margin:0 0 6px}
+.note{color:var(--muted);font-size:13.5px;margin:0 0 20px;max-width:72ch;font-weight:300}
+h3{font-size:14.5px;font-weight:500;margin:0 0 10px}
+
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.btn{font-size:13px;padding:6px 14px;border-radius:100px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
+.btn:hover{border-color:var(--accent-soft)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--ground);font-weight:500}
+.btn.danger{color:var(--hi);border-color:var(--hi)}
+.btn.sm{font-size:12px;padding:4px 10px}
+.chip{font-size:12.5px;padding:5px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:100px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--ground);font-weight:500}
+.pill{display:inline-block;font-size:11px;font-weight:500;padding:2px 9px;border-radius:100px;white-space:nowrap;line-height:1.6}
+.p-high{background:var(--hi-w);color:var(--hi)} .p-mid{background:var(--mid-w);color:var(--mid)}
+.p-low{background:var(--lo-w);color:var(--lo)} .p-na{background:var(--surface-2);color:var(--muted)}
+.mono{font-family:var(--f-m);font-variant-numeric:tabular-nums;font-size:12px}
+.sw{width:22px;height:30px;flex:0 0 22px;border-radius:2px;box-shadow:inset 0 0 0 1px var(--ring)}
+.sw.clear{background:linear-gradient(135deg,var(--surface-2) 25%,transparent 25%,transparent 50%,var(--surface-2) 50%,var(--surface-2) 75%,transparent 75%);background-size:8px 8px}
+.empty{color:var(--muted);font-size:14px;padding:34px 0;text-align:center;font-weight:300}
+
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:2px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:840px;font-size:13px}
+th{text-align:left;font-family:var(--f-m);font-weight:500;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);padding:11px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top;color:var(--ink-2)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface-2)}
+.nm{display:flex;gap:9px;align-items:flex-start;min-width:170px}
+.nm b{display:block;color:var(--ink);font-weight:500;line-height:1.45}
+.nm .cd{font-family:var(--f-m);font-size:11px;color:var(--muted)}
+tr.grp td{background:var(--surface-2);border-bottom:1px solid var(--line);border-top:1px solid var(--line);padding:9px 12px}
+tr.grp:first-child td{border-top:none}
+tbody tr.grp:hover td{background:var(--surface-2)}
+.ghd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ghd b{font-size:12px;font-weight:500;color:var(--ink);letter-spacing:.02em}
+.ghd .gn{font-family:var(--f-m);font-size:11px;color:var(--muted)}
+.gstrip{display:flex;gap:2px;margin-left:auto}
+.gstrip i{width:11px;height:16px;border-radius:1px;box-shadow:inset 0 0 0 1px var(--ring);display:block}
+.gstrip i.clear{background:linear-gradient(135deg,var(--surface) 25%,transparent 25%,transparent 50%,var(--surface) 50%,var(--surface) 75%,transparent 75%);background-size:6px 6px}
+
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:16px 18px}
+.card.acc{border-color:var(--accent-soft);background:var(--accent-wash)}
+.card.warn{border-left:3px solid var(--hi)}
+.card h4{margin:0 0 8px;font-size:14px;font-weight:500;color:var(--ink)}
+.card p{margin:0;font-size:13px;color:var(--ink-2)}
+.card p+p{margin-top:8px}
+
+.combo{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:14px;display:flex;gap:14px}
+.combo.liked{border-color:var(--like)}
+.combo.mine{border-color:var(--accent-soft);background:var(--accent-wash)}
+.minetag{font-family:var(--f-m);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent-soft);border-radius:100px;padding:1px 8px;align-self:flex-start}
+.combo .viz{flex:0 0 78px}
+.combo .viz svg{display:block;width:78px;height:auto}
+.combo .viz .cap{font-family:var(--f-m);font-size:9px;color:var(--muted);text-align:center;margin-top:4px;letter-spacing:.04em}
+.combo .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.lay{display:flex;gap:7px;align-items:center;min-width:0}
+.lay .t{min-width:0}
+.lay b{display:block;font-weight:500;color:var(--ink);font-size:13px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lay small{color:var(--muted);font-family:var(--f-m);font-size:10px}
+.why{font-size:12.5px;color:var(--ink-2);line-height:1.6}
+.why em{color:var(--accent);font-style:normal;font-weight:500}
+.why.risk{color:var(--hi)}
+.cfoot{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.score{font-family:var(--f-m);font-size:10.5px;color:var(--muted);margin-left:auto}
+.heart{background:none;border:1px solid var(--line);border-radius:100px;cursor:pointer;font-size:13px;line-height:1;padding:5px 11px;color:var(--muted)}
+.heart[aria-pressed="true"]{color:var(--like);border-color:var(--like)}
+
+.tile{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;background:var(--surface);border:1px solid var(--line-soft);border-radius:2px;margin-bottom:6px}
+.tile.done{border-left:3px solid var(--lo)} .tile.fail{border-left:3px solid var(--hi)} .tile.fired{border-left:3px solid var(--mid)}
+.tile .body{flex:1;min-width:0}
+.tile .hd{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+.tile .code{font-family:var(--f-m);font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+.tile .ttl{font-size:13.5px;color:var(--ink);font-weight:500}
+.tile .desc{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.6}
+.tile .ph{margin-top:10px}
+.tile .ph img{max-width:220px;width:100%;border-radius:2px;border:1px solid var(--line);display:block}
+.tile .res{margin-top:9px;padding:10px 12px;background:var(--surface-2);border-radius:2px;font-size:12.5px;color:var(--ink-2)}
+.tile .res b{color:var(--ink);font-weight:500}
+
+select,input[type=text],textarea{font-family:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:7px 10px}
+textarea{width:100%;min-height:96px;line-height:1.7;resize:vertical}
+label.fld{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--muted)}
+label.fld input,label.fld select{width:100%}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:17px;margin-bottom:20px}
+.form .full{grid-column:1/-1}
+
+.role{display:flex;gap:13px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line-soft)}
+.role:last-child{border-bottom:none}
+.dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;margin-top:8px}
+.dot.ok{background:var(--lo)} .dot.gap{background:var(--hi)} .dot.full{background:var(--accent-soft)}
+.role .txt{flex:1}
+.role b{display:block;color:var(--ink);font-weight:500;font-size:14px}
+.role span{font-size:12.5px;color:var(--ink-2);line-height:1.6}
+.role .have{display:block;font-family:var(--f-m);font-size:11px;color:var(--muted);margin-top:4px}
+.cnt{font-family:var(--f-m);font-size:11.5px;color:var(--muted);white-space:nowrap;padding-top:4px}
+
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--surface);border:1px solid var(--line-soft);border-radius:2px}
+.item input[type=checkbox]{appearance:none;width:16px;height:16px;flex:0 0 16px;margin-top:5px;border:1.5px solid var(--muted);border-radius:2px;cursor:pointer;position:relative;background:transparent}
+.item input:checked{background:var(--accent);border-color:var(--accent)}
+.item input:checked::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:9px;border:solid var(--ground);border-width:0 2px 2px 0;transform:rotate(43deg)}
+.item input:checked~.itxt{opacity:.45;text-decoration:line-through}
+.itxt{font-size:13px;color:var(--ink-2);line-height:1.65}
+.itxt b{color:var(--ink);font-weight:500}
+.itxt .sm{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+
+.hint{background:var(--mid-w);border-left:3px solid var(--mid);padding:13px 15px;border-radius:2px;font-size:12.5px;color:var(--ink-2);margin-bottom:20px}
+.hint b{color:var(--mid);font-weight:500}
+.ok-box{background:var(--lo-w);border-left:3px solid var(--lo);padding:13px 15px;border-radius:2px;font-size:12.5px;color:var(--ink-2);margin-bottom:20px}
+.ok-box b{color:var(--lo);font-weight:500}
+.qa{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:15px 17px;margin-bottom:8px}
+.qa .q{font-size:13.5px;color:var(--ink);font-weight:500;display:flex;gap:9px;align-items:baseline}
+.qa .q .mk{font-family:var(--f-m);font-size:11px;color:var(--accent);flex:0 0 auto}
+.qa .a{margin-top:9px;padding:11px 13px;background:var(--accent-wash);border-radius:2px;font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.qa .a .mk{font-family:var(--f-m);font-size:11px;color:var(--accent);display:block;margin-bottom:4px}
+.qa .pend{margin-top:8px;font-family:var(--f-m);font-size:11px;color:var(--mid)}
+.src{font-size:12px;color:var(--muted);line-height:1.9;margin-top:6px}
+.src a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+.sec{padding-top:26px;border-top:1px solid var(--line-soft);margin-top:26px}
+pre.sched{font-family:var(--f-m);font-size:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:2px;padding:12px 14px;overflow-x:auto;margin:10px 0 0;line-height:1.85;color:var(--ink-2);white-space:pre}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<script id="app-state" type="application/json">{"lang":"zh","seeded":false}</script>
+<div id="root"></div>
+
+<script>
+/* ================= i18n ================= */
+var T={
+ zh:{
+  tag:"cone 5–6 氧化 · 代烧",
+  sub:"加一支釉，推荐引擎立刻重算所有值得试的组合",
+  tabs:{glazes:"釉柜",combos:"组合推荐",tiles:"试片",gaps:"缺口 · 采购",qa:"问题箱",style:"风格档案",ref:"参考",data:"数据"},
+  dTitle:"数据",
+  dNote:"这个版本跑在 GitHub Pages 上，页面没法自己写回仓库。你的改动先存在这个浏览器里，要让它成为正式数据，就在这里下载 JSON，替换仓库根目录的 glaze-data.json 再提交。",
+  dDownload:"下载 glaze-data.json",dCopy:"复制到剪贴板",dImport:"导入 JSON",dReset:"丢弃本地改动，回到仓库版本",
+  dPh:"点「复制到剪贴板」会把数据放到这里。要导入就把之前导出的 JSON 粘贴进来，再点「导入 JSON」。",
+  dOK:"导入成功",dBad:"这段 JSON 读不了。确认是完整的导出内容。",dCopied:"已复制",dDeclined:"下载取消了",
+  dStat:"当前数据",dGlaze:"支釉",dTile:"片试片",dMine:"个自记方案",dQa:"条问题",dLike:"个 Like",
+  dVersions:"提交之后，git 历史就是你的版本记录——每一次数据变化都有 diff，比任何版本选择器都清楚。照片放 photos/ 文件夹，在试片里填文件名就能显示。",
+  unsaved:"有未提交的改动 —— 到「数据」页下载 JSON，替换仓库里的 glaze-data.json",inSync:"与仓库数据一致",
+  saved:"已保存",
+  gTitle:"釉柜",gNote:"加一支新釉，「组合推荐」会立刻按规则重算所有搭配。填得越准推荐越准——尤其是<b>流动性</b>和<b>深浅</b>这两项。",
+  add:"＋ 添加釉料",total:"共",unit:"支",
+  groupBy:"分组",gNone:"不分组",gHue:"色系",gBrand:"品牌",gFlow:"流动性",gRole:"角色",
+  hueWarm:"暖色系",hueCool:"冷色系",hueNeutral:"中性色",hueWhite:"白 / 透明",
+  th:["釉","品牌 / 系列","锥","表面","关键行为","流动","食安",""],
+  edit:"改",del:"删",save:"保存",cancel:"取消",
+  fName:"釉名",fCode:"编号",fBrand:"品牌 / 系列",fCone:"锥号",fSurf:"表面",fCol:"示意色",
+  fDark:"深浅",fHue:"色系",fKind:"类型",fRisk:"流动性",fFood:"食安",fMatte:"哑光",fBreaks:"破色",fBehav:"关键行为",
+  darkOpts:["0 浅","1 中","2 深","3 近黑"],hueOpts:["暖","冷","中性","白"],
+  kindOpts:["普通","内壁釉 liner","Flux 助熔流动","Shino","分相釉","透明","擦色水"],
+  riskOpts:["稳定","偏流","会流","未说明"],foodOpts:["厂商标注安全","未确认","不可用于食器"],
+  yes:"是",no:"否",doBreak:"会破色",noBreak:"不破色",
+  cTitle:"组合推荐",
+  cNote:"规则引擎算的：评分依据是「稳定底＋流动面」「Shino 压深底」「透明打底激活上层」「明暗反差」这几条。<b>你 Like 过的组合会把相似特征的搭配往上推。</b>已排进试片计划的会自动消失。",
+  cSafe:"常规组合",cExtreme:"极限测试（双流动）",cLiked:"我喜欢的",cAll:"全部",cCand:"个候选",cMine:"我的方案",
+  mineAdd:"＋ 记录我的方案",mineBase:"底釉（满施）",mineTop:"面釉（上半部）",mineNone:"不加面釉（单釉）",
+  mineNote:"我的想法 —— 想要什么效果、怎么施、为什么值得试",
+  mineNotePh:"例：Eggshell 打底，Steel Gray Shino 只在口沿刷一圈，中间用挤釉瓶画三道竖线看它往下走多少。",
+  mineSave:"保存方案",mineEmpty:"还没记录方案。看到别人的作品、或者自己想到什么搭配，随手记下来。",mineTag:"我记的",
+  addTile:"加入试片",base:"底 · 满施",topL:"面 · 上半部",schematic:"示意图",
+  riskWarn:"⚠ 需垫接釉饼，面釉只施上 ⅓",
+  tTitle:"试片",tNote:"烧完把实际结果填回去。几窑之后这就是你自己的数据——比任何厂商说明都准，因为它是在你的泥、你的代烧点、你的手法下得到的。",
+  stat:{todo:"待做",glazed:"已上釉",fired:"已烧",done:"成功",fail:"失败"},
+  photo:"照片",photoAdd:"加照片",photoPrompt:"把照片放进仓库的 photos/ 文件夹，然后在这里填文件名（例：A1.jpg）：",
+  fillRes:"填结果",resPrompt:"填这片的结果——实际颜色、流了多少、几涂、成不成：",resLabel:"结果：",single:"（单釉）",allT:"全部",
+  gapTitle:"缺口 · 采购",gapNote:"角色覆盖是实时算的，你在釉柜里加删任何一支这里立刻跟着变。下面的采购清单勾选会记住。",
+  roleCover:"角色覆盖",hueDist:"色系分布",need:"需",lack:"缺",enough:"够用",satur:"饱和",none:"一支都没有",
+  warm:"暖",cool:"冷",neutral:"中性",white:"白",
+  qaTitle:"问题箱",
+  qaNote:"页面本身没法直接问 Claude——这个账号的运行时能力里没有这一项。所以这里是收件箱：你把问题记下来，我下次更新页面时把答案写在旁边。慢慢会攒成一份只属于你这个釉柜的问答库。",
+  qaPh:"例：A5 那片 Honey Flux 流得比预期少，是我涂薄了还是代烧点温度没到？",
+  qaAdd:"记下这个问题",qaCopy:"复制全部待答问题",qaPend:"待我回答",qaEmpty:"还没有问题。想到什么随手记下来。",qaCopied:"已复制，粘到聊天里发我",
+  qaDel:"删",
+  sTitle:"风格档案",
+  sNote:"写下你想做什么样的东西，或者把作品照片发到聊天里让我看完写进来。以后所有采购推荐和组合排序都会参照这份档案。",
+  sHint:"<b>页面看不了图。</b>把作品照片、或你收藏的喜欢的风格图发到聊天窗口，我看完把结论写进这一栏，并据此调整采购优先级和组合评分。",
+  sPh:"例：主要做手捏杯和小碗，喜欢安静的、有厚度的釉面，不喜欢太亮太甜的颜色。餐具为主，食安是硬要求。",
+  sKnown:"我目前掌握的（来自我们的对话）",
+  refTitle:"参考",refNote:"从三家厂商官方说明里抽出来的、对你这批釉真正适用的部分。",
+  sources:"资料来源",likeHint:"喜欢",
+  confirmDel:"删除「%s」？用到它的试片也会一起删掉。",confirmTDel:"删除试片 %s？",needName:"请填釉名"
+ },
+ en:{
+  tag:"cone 5–6 oxidation · outsourced firing",
+  sub:"Add a glaze and the engine recomputes every combination worth testing",
+  tabs:{glazes:"Glazes",combos:"Combinations",tiles:"Test tiles",gaps:"Gaps & buying",qa:"Questions",style:"Style profile",ref:"Reference",data:"Data"},
+  dTitle:"Data",
+  dNote:"This edition runs on GitHub Pages, so the page cannot write back to the repo. Your changes live in this browser until you download the JSON here, replace glaze-data.json at the repo root, and commit it.",
+  dDownload:"Download glaze-data.json",dCopy:"Copy to clipboard",dImport:"Import JSON",dReset:"Discard local changes, reload from repo",
+  dPh:"Copy to clipboard puts the data here. To import, paste a previous export and press Import JSON.",
+  dOK:"Imported",dBad:"That JSON could not be read. Check it's a complete export.",dCopied:"Copied",dDeclined:"Download cancelled",
+  dStat:"Current data",dGlaze:"glazes",dTile:"tiles",dMine:"own ideas",dQa:"questions",dLike:"likes",
+  dVersions:"Once committed, git history is your version record — every data change gets a diff, clearer than any version picker. Put photos in photos/ and reference the filename from a test tile to display it.",
+  unsaved:"Uncommitted changes — download the JSON on the Data tab and replace glaze-data.json in the repo",inSync:"In sync with the repo",
+  saved:"Saved",
+  gTitle:"Glazes",gNote:"Add a glaze and Combinations recomputes immediately. Accuracy matters most for <b>flow</b> and <b>value</b> (light–dark).",
+  add:"＋ Add glaze",total:"",unit:"glazes",
+  groupBy:"Group by",gNone:"None",gHue:"Colour family",gBrand:"Brand",gFlow:"Flow",gRole:"Role",
+  hueWarm:"Warm",hueCool:"Cool",hueNeutral:"Neutral",hueWhite:"White / transparent",
+  th:["Glaze","Brand / line","Cone","Surface","Key behaviour","Flow","Food"," "],
+  edit:"Edit",del:"Delete",save:"Save",cancel:"Cancel",
+  fName:"Name",fCode:"Code",fBrand:"Brand / line",fCone:"Cone",fSurf:"Surface",fCol:"Indicative colour",
+  fDark:"Value",fHue:"Family",fKind:"Type",fRisk:"Flow",fFood:"Food safety",fMatte:"Matte",fBreaks:"Breaks",fBehav:"Key behaviour",
+  darkOpts:["0 light","1 mid","2 dark","3 near-black"],hueOpts:["Warm","Cool","Neutral","White"],
+  kindOpts:["Standard","Liner","Flux","Shino","Phase-separating","Transparent","Wash"],
+  riskOpts:["Stable","Slight flow","Runs","Not stated"],foodOpts:["Stated safe","Unconfirmed","Not for food"],
+  yes:"Yes",no:"No",doBreak:"Breaks",noBreak:"Doesn't break",
+  cTitle:"Combinations",
+  cNote:"Rule-engine output. Scoring follows: stable base + flowing top, shino over a dark base, clear underneath as an activator, and value contrast. <b>Combinations you like push similar pairings up the ranking.</b> Anything already in the tile plan drops out.",
+  cSafe:"Standard",cExtreme:"Extreme (two runners)",cLiked:"Liked",cAll:"All",cCand:"candidates",cMine:"My ideas",
+  mineAdd:"＋ Log my own idea",mineBase:"Base (full coverage)",mineTop:"Top (upper half)",mineNone:"No top layer (single glaze)",
+  mineNote:"What you're after — the effect, how you'd apply it, why it's worth firing",
+  mineNotePh:"e.g. Eggshell base, Steel Gray Shino only as a band at the rim, plus three trailed vertical lines down the middle to see how far they travel.",
+  mineSave:"Save idea",mineEmpty:"Nothing logged yet. When you see work you like, or think of a pairing, write it down here.",mineTag:"mine",
+  addTile:"Add to tiles",base:"base · full",topL:"top · upper half",schematic:"schematic",
+  riskWarn:"⚠ Needs a cookie. Keep the top glaze to the upper third.",
+  tTitle:"Test tiles",tNote:"Fill in what actually happened. After a few firings this is your own data — truer than any manufacturer sheet, because it's your clay, your firing service, your hand.",
+  stat:{todo:"To do",glazed:"Glazed",fired:"Fired",done:"Good",fail:"Failed"},
+  photo:"Photo",photoAdd:"Add photo",photoPrompt:"Put the image in the repo's photos/ folder, then type its filename here (e.g. A1.jpg):",
+  fillRes:"Log result",resPrompt:"What happened — actual colour, how far it ran, how many coats, did it work:",resLabel:"Result: ",single:"(single glaze)",allT:"All",
+  gapTitle:"Gaps & buying",gapNote:"Role coverage is computed live — add or remove any glaze and this changes with it. Buying checkboxes are remembered.",
+  roleCover:"Role coverage",hueDist:"Colour families",need:"need",lack:"gap",enough:"ok",satur:"saturated",none:"none at all",
+  warm:"Warm",cool:"Cool",neutral:"Neutral",white:"White",
+  qaTitle:"Questions",
+  qaNote:"This page can't call Claude directly — that runtime capability isn't available on this account. So it's an inbox: write the question down, and I'll write the answer beside it next time I update the page. Over time it becomes a Q&A library specific to your shelf.",
+  qaPh:"e.g. A5 — Honey Flux ran less than expected. Did I apply it too thin, or did the firing not reach temperature?",
+  qaAdd:"Log this question",qaCopy:"Copy all open questions",qaPend:"awaiting answer",qaEmpty:"No questions yet. Jot them down as they come up.",qaCopied:"Copied — paste it to me in chat",
+  qaDel:"Delete",
+  sTitle:"Style profile",
+  sNote:"Describe what you want to make, or send photos of your work in chat and I'll write it up here. All buying advice and combination ranking reads from this.",
+  sHint:"<b>The page can't see images.</b> Send photos of your work — or of glaze surfaces you like — in chat. I'll write the conclusions into this field and re-weight the buying priorities and combination scores accordingly.",
+  sPh:"e.g. Mostly hand-built cups and small bowls. I like quiet surfaces with depth, nothing too bright or sweet. Tableware, so food safety is non-negotiable.",
+  sKnown:"What I know so far (from our conversation)",
+  refTitle:"Reference",refNote:"Pulled from the three manufacturers' own documentation — only the parts that apply to your shelf.",
+  sources:"Sources",likeHint:"Like",
+  confirmDel:'Delete "%s"? Test tiles using it will go too.',confirmTDel:"Delete tile %s?",needName:"Name required"
+ }
+};
+function L(){ return S.lang==="en"?T.en:T.zh }
+function tr(o){ return S.lang==="en" ? (o.en||o.zh) : o.zh }
+
+/* ================= 种子数据 ================= */
+var SEED_GLAZES=[
+ {id:"pc49",n:"Frosted Melon",c:"PC-49",l:"Amaco Potter's Choice",cone:"5–6",s:"缎面",s_en:"Satin",dark:1,hue:"neutral",kind:"standard",risk:"mid",food:"y",matte:0,breaks:1,col:"#A9B893",b:"破纹理；厚处浮出米白色调",b_en:"Breaks over texture; heavy beige float where thick"},
+ {id:"pc34",n:"Light Sepia",c:"PC-34",l:"Amaco Potter's Choice",cone:"5–6",s:"光泽·乳光灰",s_en:"Gloss, opalescent grey",dark:1,hue:"neutral",kind:"standard",risk:"low",food:"y",matte:0,breaks:1,col:"#A9A396",b:"破色强烈，薄处金米色。官方标明抗流动",b_en:"Strong break, golden beige where thin. Manufacturer states it resists running"},
+ {id:"pc17",n:"Honey Flux",c:"PC-17",l:"Amaco Potter's Choice",cone:"5–6",s:"流动蜜色",s_en:"Fluid honey",dark:1,hue:"warm",kind:"flux",risk:"high",food:"y",matte:0,breaks:1,col:"#E0BC7A",b:"cone 6 转流动白带蜜色斑。叠釉时加速流动",b_en:"At cone 6 becomes fluid white with honey flecks. Formulated to increase flow when layered"},
+ {id:"pc52",n:"Deep Sienna Speckle",c:"PC-52",l:"Amaco Potter's Choice",cone:"5–6",s:"光泽·深斑点",s_en:"Gloss, dark speckle",dark:2,hue:"warm",kind:"standard",risk:"low",food:"y",matte:0,breaks:0,col:"#8A5A3C",b:"官方标明抗流动。厚处色深",b_en:"Manufacturer states it resists running. Deepens with thickness"},
+ {id:"pc42",n:"Seaweed",c:"PC-42",l:"Amaco Potter's Choice",cone:"5–6",s:"流动深绿",s_en:"Fluid deep green",dark:2,hue:"cool",kind:"standard",risk:"high",food:"y",matte:0,breaks:1,col:"#3F5B41",b:"破棕色。官方警告：控制厚度以免流到棚板",b_en:"Breaks brownish. Amaco warns to watch thickness so it does not flow onto kiln shelves"},
+ {id:"pc19",n:"Moon River",c:"PC-19",l:"Amaco Potter's Choice",cone:"5–6",s:"柔雾蓝紫",s_en:"Soft periwinkle to milky blue",dark:1,hue:"cool",kind:"standard",risk:"mid",food:"y",matte:0,breaks:0,col:"#8E9DC4",b:"官方注明「可能流」",b_en:'Amaco notes "glaze may run" — leave room at the foot'},
+ {id:"pcf75",n:"Moss Mist",c:"PCF-75",l:"Amaco PC Flux",cone:"5–6",s:"光泽·奶绿斑驳",s_en:"Glossy mottled cream-green",dark:1,hue:"cool",kind:"flux",risk:"high",food:"y",matte:0,breaks:1,col:"#B9C4A2",b:"全柜最流。cone 6 比 cone 5 更甚",b_en:"The runniest on the shelf. Very fluid at cone 5, more so at cone 6"},
+ {id:"pcf21",n:"Ocean Drift",c:"PCF-21",l:"Amaco PC Flux",cone:"5–6",s:"蓝底细黑斑",s_en:"Blue with fine dark speckle",dark:2,hue:"cool",kind:"flux",risk:"high",food:"y",matte:0,breaks:1,col:"#6E8CA8",b:"基于 PC-17 配方。破色露泥胎",b_en:"Built on the PC-17 formula. Breaks to reveal the clay body"},
+ {id:"pcf54",n:"Flux Blossom",c:"PCF-54",l:"Amaco PC Flux",cone:"5–6",s:"光泽·浅粉",s_en:"Glossy pale pink",dark:0,hue:"warm",kind:"flux",risk:"high",food:"y",matte:0,breaks:1,col:"#E7BFC2",b:"破纹理，厚处浮桃色",b_en:"Breaks across texture; peachy float where thick"},
+ {id:"sw165",n:"Lavender Mist",c:"SW-165",l:"Mayco Stoneware Classic",cone:"5–6/10",s:"光泽",s_en:"Gloss",dark:1,hue:"cool",kind:"standard",risk:"low",food:"y",matte:0,breaks:1,col:"#A99BB8",b:"破色出次级色调。2–3 涂才遮盖",b_en:"Breaks to reveal secondary shades. Opaque only at 2–3 coats"},
+ {id:"sw104",n:"Black Walnut",c:"SW-104",l:"Mayco Stoneware Matte",cone:"5–6/10",s:"缎面哑光",s_en:"Satin matte",dark:2,hue:"warm",kind:"standard",risk:"low",food:"y",matte:1,breaks:1,col:"#4A382C",b:"cone 6 氧化破暖棕。4 涂以上才饱和",b_en:"Breaks rich warm brown at cone 6 oxidation. Needs 4+ coats to saturate"},
+ {id:"sw105",n:"Frost Blue",c:"SW-105",l:"Mayco Stoneware Matte",cone:"5–6/10",s:"缎面哑光",s_en:"Satin matte",dark:1,hue:"cool",kind:"standard",risk:"low",food:"y",matte:1,breaks:1,col:"#9FB3B5",b:"破灰绿。官方原话：厚度是关键",b_en:'Breaks muted green-grey. Mayco: "application thickness is the key"'},
+ {id:"sw304",n:"Copper Wash",c:"SW-304",l:"Mayco · 擦色水",l_en:"Mayco · wash, not a glaze",cone:"06/5–6/10",s:"金属哑光",s_en:"Metallic matte",dark:3,hue:"neutral",kind:"wash",risk:"na",food:"q",matte:1,breaks:1,col:"#4E5B47",b:"刷入刻纹再擦回，破绿。不是釉",b_en:"Brush into texture and wipe back; breaks green. A wash, not a glaze"},
+ {id:"mbg182",n:"Satin White Liner",c:"MBG182",l:"Coyote Enduro-Color",cone:"5–6",s:"缎面",s_en:"Satin",dark:0,hue:"white",kind:"liner",risk:"low",food:"y",matte:1,breaks:0,col:"#EDEBE4",b:"不流。抗龟裂抗刀痕，内壁釉",b_en:"Does not run. Resists crazing and knife-marking; positioned as a liner"},
+ {id:"mbg190",n:"Summer Peach",c:"MBG190",l:"Coyote Enduro-Color",cone:"5–6",s:"缎面→光泽",s_en:"Satin to gloss",dark:0,hue:"warm",kind:"liner",risk:"low",food:"y",matte:0,breaks:0,col:"#E8C0B0",b:"极淡的粉，白瓷泥上最好。稳定不流",b_en:"A very subtle pink; best on porcelain or bright white clay. Stable"},
+ {id:"mbg191",n:"Blue Cornflower",c:"MBG191",l:"Coyote Enduro-Color",cone:"5–6",s:"缎面→光泽",s_en:"Satin to gloss",dark:1,hue:"cool",kind:"liner",risk:"low",food:"y",matte:0,breaks:0,col:"#8FA5C4",b:"粉质蓝，不透明稳定",b_en:"Powdery blue, opaque and stable. Good as a liner or almost anything else"},
+ {id:"mbg011",n:"Eggshell",c:"MBG011",l:"Coyote Gloss",cone:"5–6",s:"光泽",s_en:"Gloss",dark:0,hue:"white",kind:"liner",risk:"low",food:"y",matte:0,breaks:0,col:"#E4DFD2",b:"不透明米白。官方：与 Shino 系列叠加极佳",b_en:"Opaque off-white. Coyote: combines especially well with the Shino and Archie's series"},
+ {id:"shino",n:"Shino Sample Set ×12",c:"4oz ×12",l:"Coyote Shino",cone:"5–6",s:"光泽/部分缎面",s_en:"Mostly gloss, some satin",dark:2,hue:"warm",kind:"shino",risk:"low",food:"q",matte:0,breaks:1,col:"#A86A3E",b:"不流、破棕，官方称叠在别的釉上极好。Green Shino 不可食器；5 支含镉",b_en:"Not runny, breaks brown, and per Coyote are great over other glazes. Green Shino is not for foodware; 5 contain cadmium"},
+ {id:"speed",n:"Orange Creamsicle",c:"002129",l:"Speedball Mid-Fire",cone:"5–6",s:"cone5 缎面/cone6 光泽",s_en:"Satin at cone 5, gloss at cone 6",dark:1,hue:"warm",kind:"standard",risk:"na",food:"y",matte:0,breaks:1,col:"#F0A971",b:"氧化下出类还原斑驳。官方「不可慢冷」",b_en:'Reduction-like mottling in oxidation. Speedball flags "no slow cool"'},
+ {id:"huck",n:"Huckleberry Breeze",c:"CAC Rainbow",l:"Clay Art Center",cone:"5–6",s:"厂商未标注",s_en:"Not stated by maker",dark:2,hue:"cool",kind:"phase",risk:"na",food:"q",matte:0,breaks:1,col:"#7B5E7E",b:"梅子紫分相出石楠紫、丁香",b_en:"A plum-wine purple base that phase-separates into heathers, lilacs and violets"},
+ {id:"shore",n:"Shore Break",c:"GL227",l:"CAC Craftsman",cone:"4–6",s:"光泽",s_en:"Gloss",dark:1,hue:"warm",kind:"phase",risk:"mid",food:"q",matte:0,breaks:0,col:"#C7A984",b:"琥珀米色带薰衣草斑。官方：极适合叠釉",b_en:'Shiny amber-beige with lavender mottling; "appears to flow when applied heavy". Excellent for layering'},
+ {id:"peach",n:"Peach Float",c:"CAC Rainbow",l:"Clay Art Center",cone:"5–6",s:"厂商未标注",s_en:"Not stated by maker",dark:0,hue:"warm",kind:"phase",risk:"na",food:"q",matte:0,breaks:1,col:"#E8A98A",b:"蜜瓜橙分相出玫瑰桃。Float 指分相不是流动",b_en:'Light melon-orange that phase-separates into rosy peach. "Float" here means phase separation, not running'},
+ {id:"hf9",n:"Zinc-Free Clear",c:"HF-9",l:"Amaco High Fire",cone:"5–10",s:"光泽透明",s_en:"Gloss transparent",dark:0,hue:"white",kind:"transparent",risk:"low",food:"y",matte:0,breaks:0,col:"CLEAR",b:"无锌，不会把铬绿釉下彩推向褐色。打底可激活上层",b_en:"Zinc-free, so it won't push chrome-green underglazes toward brown. Used underneath, it activates the layer above"},
+ {id:"c23",n:"Celadon Ice",c:"C-23",l:"Amaco Celadon",cone:"5–6",s:"光泽·透明",s_en:"Gloss transparent",dark:0,hue:"cool",kind:"transparent",risk:"low",food:"y",matte:0,breaks:1,col:"#AFC9D4",b:"冰蓝透明，刻纹凹处积深蓝。C 系列 100% 可互调",b_en:"Glossy ice blue that pools darker in carving. 100% mixable with the rest of the C series"}
+];
+
+var SEED_TILES=[
+ {id:"A1",tier:"A",base:"mbg011",top:"shino",note:"验证 Coyote 官方主推路线：Shino 叠在光泽釉上（用 Sunrise Shino）",note_en:"Tests Coyote's headline route: shino over a gloss glaze (use Sunrise Shino)"},
+ {id:"A2",tier:"A",base:"mbg011",top:"shino",note:"同 A1，换 Steel Gray Shino 看破色差异",note_en:"As A1 but with Steel Gray Shino, to compare how each breaks"},
+ {id:"A3",tier:"A",base:"sw104",top:"shino",note:"用柜里最深的 Black Walnut 顶替黑釉，配 Cedar Shino——验证「Shino over black」值不值得为它买黑釉",note_en:"Black Walnut stands in for a black glaze, under Cedar Shino — decides whether 'shino over black' justifies buying a black"},
+ {id:"A4",tier:"A",base:"sw104",top:"shino",note:"同 A3，换 Sunrise Shino（官方写明叠在黑上惊艳）",note_en:"As A3 with Sunrise Shino, which Coyote says 'looks amazing over black'"},
+ {id:"A5",tier:"A",base:"pc34",top:"pc17",note:"教科书组合：官方标「稳定」的底 ＋ 官方标「加速流动」的面",note_en:"The textbook pairing: a base the maker calls stable under a top the maker says increases flow"},
+ {id:"A6",tier:"A",base:"pc52",top:"pcf54",note:"深斑点底透过浅粉流动面，看斑点能不能穿上来",note_en:"Dark speckled base under a pale pink runner — do the speckles come through?"},
+ {id:"A7",tier:"A",base:"mbg191",top:"pc17",note:"冷底 ＋ 暖流动面，边界最容易出好过渡。面釉只上 ⅓",note_en:"Cool base, warm runner. The boundary is where the good transitions happen. Top glaze on the upper third only"},
+ {id:"A8",tier:"A",base:"mbg182",top:"shino",note:"配 Mocha Shino——套装里最偏缎面的一支，看质感是否统一",note_en:"With Mocha Shino, the most satin member of the set — does the surface read as one?"},
+ {id:"B1",tier:"B",base:"shore",top:"huck",note:"两个分相体系叠加，柜子里最可能出意外惊喜的一格",note_en:"Two phase-separating systems stacked — the likeliest source of a surprise on this shelf"},
+ {id:"B2",tier:"B",base:"peach",top:"sw165",note:"Peach Float 的 Float 指分相不是流动，别按 Amaco 的 float 预期",note_en:"'Float' in Peach Float means phase separation, not flow — don't expect Amaco float behaviour"},
+ {id:"B3",tier:"B",base:"sw105",top:"shino",note:"哑光底 ＋ 破棕面（Butterscotch Shino）。哑光肌理方向的主力试验",note_en:"Matte base under a browning top (Butterscotch Shino). The main test for the matte-texture direction"},
+ {id:"B4",tier:"B",base:"mbg190",top:"pcf21",note:"最淡的底配带黑斑的流动蓝，看斑点在边界怎么散开。面釉只上 ⅓",note_en:"Palest base under a speckled blue runner — watch how the speckles disperse at the edge. Top third only"},
+ {id:"C1",tier:"C",base:"mbg011",top:"pcf75",note:"⚠ 必垫接釉饼。Moss Mist 全柜最流，cone 6 更甚。面釉只上 ⅓",note_en:"⚠ Cookie required. Moss Mist is the runniest here, more so at cone 6. Top third only"},
+ {id:"C2",tier:"C",base:"mbg182",top:"pc42",note:"⚠ 必垫接釉饼。Amaco 对 Seaweed 有流到棚板的明文警告",note_en:"⚠ Cookie required. Amaco explicitly warns Seaweed can flow onto shelves"},
+ {id:"C3",tier:"C",base:"pc17",top:"pc42",note:"⚠ 必垫接釉饼。两支都流，纯粹测极限。面釉只上 ¼",note_en:"⚠ Cookie required. Both run — this exists purely to find the limit. Top quarter only"},
+ {id:"C4",tier:"C",base:"pc19",top:"pcf21",note:"⚠ 必垫接釉饼。Moon River 官方注明可能流，配 Flux 会叠加",note_en:"⚠ Cookie required. Moon River may run and a Flux glaze compounds it"},
+ {id:"D1",tier:"D",base:"sw104",top:null,note:"厚度梯度 1/2/3/4 涂。Mayco 说 4 涂以上才饱和",note_en:"Thickness gradient 1/2/3/4 coats. Mayco says 4+ coats to saturate"},
+ {id:"D2",tier:"D",base:"sw105",top:null,note:"厚度梯度 1/2/3/4 涂。官方原话：厚度是关键",note_en:"Thickness gradient 1/2/3/4 coats. The maker's words: thickness is the key"},
+ {id:"D3",tier:"D",base:"sw165",top:null,note:"厚度梯度 1/2/3 涂。1 涂透泥色，2–3 涂遮盖",note_en:"Thickness gradient 1/2/3 coats. One coat shows the clay, 2–3 covers"},
+ {id:"D4",tier:"D",base:"speed",top:null,note:"厚度梯度 1/2/3 涂。cone 5 与 6 是两支不同的釉，能选温度就各烧一片",note_en:"Thickness gradient 1/2/3 coats. Cone 5 and cone 6 are effectively two different glazes — fire one of each if you can choose"},
+ {id:"D5",tier:"D",base:"pc49",top:null,note:"厚度梯度 1/2/3 涂。校准你对 Amaco PC「三层厚而均匀」的手感",note_en:"Thickness gradient 1/2/3 coats. Calibrates your hand against Amaco's 'three thick even coats'"},
+ {id:"D6",tier:"D",base:"sw304",top:null,note:"刷入刻纹后擦净 vs 不擦。是擦色水不是釉，食安未确认只试外壁",note_en:"Brushed into carving and wiped back vs left on. It's a wash, food safety unconfirmed — exterior only"},
+ {id:"E1",tier:"E",base:"hf9",top:"shino",note:"透明打底能否「激活」上层釉。和 A1 并排烧，差别一眼可见",note_en:"Does a clear underneath activate the layer above? Fire beside A1 and the difference is obvious"},
+ {id:"E2",tier:"E",base:"sw104",top:"hf9",note:"透明罩在缎面哑光上——变亮还是开始流？决定能否用局部罩透明做光哑对比",note_en:"Clear over a satin matte — does it just gloss up, or start to move? Decides whether partial clear can give you gloss/matte contrast"},
+ {id:"F1",tier:"F",base:"c23",top:null,note:"单施，刻三道深浅不同的纹（浅划痕/中等刀刻/深槽），看多深才积得出色差",note_en:"Single glaze over three depths of carving — a scratch, a knife cut, a deep groove. Tells you how deep you must carve for the pooling to read"},
+ {id:"F2",tier:"F",base:"c23",top:"pc49",note:"Amaco 官方用法：Celadon 打底 ＋ Potter's Choice 罩面，3 涂／3 涂",note_en:"Amaco's own method: Celadon underneath, Potter's Choice over, 3 coats / 3 coats"}
+];
+
+var BUY=[
+ {id:"g1",g:"P1",t:"Coyote Gloss Black",t_en:"Coyote Gloss Black",w:"最高优先。一次性激活你 12 支 Shino 的另一半玩法——Coyote 自家叠釉示范就是三层黑打底、干后上 Shino。",w_en:"Top priority. Unlocks the other half of your twelve shinos in one bottle — Coyote's own layering demo is three coats of black, dried, then the shino."},
+ {id:"g2",g:"P1",t:"Coyote Saturated Iron",t_en:"Coyote Saturated Iron",w:"铁饱和釉，你天目方向在氧化电窑里最可行的一支。官方归类「略流」，垫饼即可。",w_en:"An iron-saturate — the one genuinely workable route to a tenmoku surface in an electric oxidation kiln. Coyote lists it as slightly runny; a cookie handles it."},
+ {id:"g3",g:"P1",t:"Coyote Copper Blue 或 Oasis（二选一）",t_en:"Coyote Copper Blue or Oasis (pick one)",w:"分相乳光蓝，钧釉那种从釉里透出来的蓝就是这原理，不依赖还原焰。两支都在官方「会流」名单，必垫饼。",w_en:"Phase-separated opalescent blue — the mechanism behind jun blue, and it doesn't need reduction. Both are on Coyote's runny list; cookie required."},
+ {id:"g5",g:"P1",t:"Coyote Crazed Copper",t_en:"Coyote Crazed Copper",w:"你列的裂纹方向目前空白。注意在 Coyote 官方「非常流」第一档，只做试片、必垫饼，开片釉本身不适合食器。",w_en:"Your crackle direction is empty. Note it sits in Coyote's 'very runny' top tier — tiles only, cookie required, and crazed surfaces aren't suited to foodware."},
+ {id:"r1",g:"P2",t:"金红石粉 rutile · 250g",t_en:"Rutile powder · 250 g",w:"往 Satin White Liner 或 Eggshell 里加 2–4%，立刻得到一支会走丝破色的「流动变色白」。全清单单笔回报最高。",w_en:"2–4% into Satin White Liner or Eggshell gives you the streaking, breaking 'floating white' you're missing. The highest-return single purchase here."},
+ {id:"r2",g:"P2",t:"红氧化铁 RIO · 250g",t_en:"Red iron oxide · 250 g",w:"最便宜最万能。加 1–8% 把任何釉往暖褐柿红推，也是自己试天目的入口。",w_en:"The cheapest and most versatile. 1–8% pushes any glaze toward warm brown and persimmon, and it's the way into iron surfaces of your own."},
+ {id:"r3",g:"P2",t:"碳酸铜 · 100g",t_en:"Copper carbonate · 100 g",w:"2–4% 出绿。和铁一起叠层效果强。含铜釉食安要单独验证。",w_en:"2–4% for green. Strong layered with iron. Copper-bearing glazes need their own food-safety testing."},
+ {id:"r5",g:"P2",t:"锆乳浊剂（硅酸锆 / Zircopax）· 250g",t_en:"Zircon opacifier (zirconium silicate / Zircopax) · 250 g",
+  w:"效果：8–12% 把任何透明釉变成不透明白，冷调中性、稳定便宜，几乎不改变光泽和流动性。｜更值得的用法是「部分乳浊」：往 HF-9 或 C-23 里加 3–5%，得到一层半透的白纱——叠在深色釉上出雾面破色，或者把某支颜色釉调淡调柔。你已经有 Satin White Liner 和 Eggshell 两支不透明白，再造一支纯白意义不大。｜为什么不用二氧化钛做这件事：TiO₂ 乳浊会带奶黄调，而且促进析晶把釉面推向哑光，得到的不是干净的白。｜更贵的替代是氧化锡 4–8%，白得更柔更暖；注意锡遇铬会变粉红。",
+  w_en:"What it does: 8–12% turns any transparent glaze opaque white — a cool, neutral, stable and cheap opacifier that barely touches gloss or flow. | The better use is partial opacity: 3–5% into HF-9 or C-23 gives a semi-transparent white veil — a hazy break over dark glazes, or a way to soften a colour. Satin White Liner and Eggshell already cover plain opaque white, so making another one adds little. | Why not titanium dioxide for this: TiO₂ opacifies toward cream-yellow and promotes crystallisation that mattes the surface — not a clean white. | Tin oxide at 4–8% is the pricier alternative, softer and warmer; note tin plus chrome turns pink."},
+ {id:"x1",g:"P3",t:"Coyote 结晶釉系列",t_en:"Coyote crystalline glazes",w:"必须先确认代烧点肯给降温保温曲线。普通代烧走固定程序，买了也烧不出晶花。",w_en:"Only after confirming your firing service will run a slow-cool schedule. A fixed program will not grow crystals."},
+ {id:"x2",g:"P3",t:"Amaco C-01 Obsidian ＋ C-10 Snow",t_en:"Amaco C-01 Obsidian + C-10 Snow",w:"你已有 C-23 Ice，Celadon 系列 100% 可互调。买这两支等于把一瓶冰蓝变成从雪白到墨黑的连续色阶。第二划算，仅次于金红石。",w_en:"You already have C-23 Ice, and the Celadon line is 100% mixable. These two turn one bottle of ice blue into a continuous scale from snow to near-black. Second best value after the rutile."}
+];
+
+var ROLES=[
+ {k:"dark",need:1,cap:2,label:"深色底釉（黑 / 近黑）",label_en:"Dark base (black / near-black)",
+  desc:"叠釉最重要的画布。Shino、破色釉、金红石系压在深底上才出层次。",
+  desc_en:"The most important canvas in layering. Shinos, breaking glazes and rutile surfaces only get their depth over a dark ground.",
+  test:function(g){return g.dark>=3&&g.kind!=="wash"}},
+ {k:"iron",need:1,cap:2,label:"高铁深釉（天目方向）",label_en:"Iron-saturate (tenmoku direction)",
+  desc:"你「传统釉」诉求在氧化电窑里唯一真正走得通的一条路。",
+  desc_en:"The one route to your traditional-glaze ambition that actually works in an electric oxidation kiln.",
+  test:function(g){return g.tags&&g.tags.indexOf("iron")>=0}},
+ {k:"floatwhite",need:1,cap:2,label:"流动 / 变色白（含金红石）",label_en:"Floating / variegated white (rutile)",
+  desc:"让叠釉看起来像叠釉的那种会走丝、会破色的白。和「不流的平白」是两回事。",
+  desc_en:"The streaking, breaking white that makes layered work read as layered. Not the same thing as a flat, stable white.",
+  test:function(g){return g.tags&&g.tags.indexOf("floatwhite")>=0}},
+ {k:"crackle",need:1,cap:1,label:"开片 / 裂纹釉",label_en:"Crackle / craze",
+  desc:"你选的肌理方向。缩釉（crawl）已按你的偏好排除，只剩开片这条路。",
+  desc_en:"Your texture direction. Crawl is excluded per your preference, which leaves craze.",
+  test:function(g){return g.tags&&g.tags.indexOf("crackle")>=0}},
+ {k:"transparent",need:1,cap:3,label:"透明釉",label_en:"Transparent",
+  desc:"最被低估的一类。压在下面能激活上层釉的流动与破色；有色透明还能在刻纹里积色。",
+  desc_en:"The most underrated category. Underneath, it activates the layer above; a tinted clear also pools in carving.",
+  test:function(g){return g.kind==="transparent"}},
+ {k:"liner",need:1,cap:2,label:"稳定浅色内壁釉",label_en:"Stable pale liner",
+  desc:"食器内壁和叠釉的底。不流、不破色、可复现。",
+  desc_en:"For food surfaces and as a layering ground. Doesn't run, doesn't break, repeatable.",
+  test:function(g){return g.kind==="liner"}},
+ {k:"flow",need:2,cap:4,label:"流动 / 窑变面釉",label_en:"Flowing top glaze",
+  desc:"叠釉的上层主力。必须配接釉饼，且只施上半部。",
+  desc_en:"The workhorse upper layer. Always on a cookie, always upper half only.",
+  test:function(g){return g.risk==="high"}},
+ {k:"matte",need:2,cap:4,label:"哑光 / 缎面",label_en:"Matte / satin",
+  desc:"注意区分析晶哑光（温润，可用）和欠烧哑光（发涩藏污，不合格）。",
+  desc_en:"Distinguish a crystalline matte (soft, usable) from an underfired one (dry, harbours dirt, not acceptable).",
+  test:function(g){return g.matte===1}},
+ {k:"breaking",need:2,cap:6,label:"破色面釉",label_en:"Breaking top glaze",
+  desc:"薄处显底色、纹理处显深色。Shino 全族都具备这个性质。",
+  desc_en:"Shows the ground where thin and darkens in texture. The whole shino family does this.",
+  test:function(g){return g.breaks===1}}
+];
+
+var WHY={
+ stableBase:{zh:"<em>稳定底</em>",en:"<em>stable base</em>"},
+ flowTop:{zh:"<em>流动面</em>",en:"<em>flowing top</em>"},
+ breakTop:{zh:"面釉破色",en:"top breaks"},
+ shinoBlack:{zh:"<em>Shino 压黑底</em>，Coyote 官方示范的核心用法",en:"<em>shino over black</em> — the core of Coyote's own demo"},
+ shinoDark:{zh:"Shino 压深底",en:"shino over a dark ground"},
+ shinoLiner:{zh:"Shino 叠在光泽/缎面底上",en:"shino over a gloss/satin ground"},
+ clearBase:{zh:"透明打底激活上层",en:"clear underneath activates the top"},
+ clearMatte:{zh:"透明罩哑光，测光哑对比",en:"clear over matte — gloss/matte contrast"},
+ contrast:{zh:"明暗反差大",en:"strong value contrast"},
+ hueClash:{zh:"冷暖对撞",en:"warm/cool collision"},
+ phase:{zh:"两个分相体系叠加",en:"two phase-separating systems"},
+ fluxNote:{zh:"Flux 系列会加速流动",en:"the Flux series increases flow"},
+ likeSim:{zh:"<em>接近你 Like 过的组合</em>",en:"<em>close to what you've liked</em>"}
+};
+
+/* ================= 状态 ================= */
+var LS="glaze-lab-repo-v1";
+var S=null, repoData=null, dirty=false;
+
+function seedFrom(raw){
+  return {
+    seeded:true, lang:(raw&&raw.lang)||"zh",
+    glazes:JSON.parse(JSON.stringify(SEED_GLAZES)),
+    tiles:JSON.parse(JSON.stringify(SEED_TILES)).map(function(t){t.status="todo";t.result="";return t}),
+    buy:{}, likes:{}, qa:[], mine:[], style:""
+  };
+}
+function normalize(o){
+  if(!o.likes)o.likes={}; if(!o.qa)o.qa=[]; if(!o.buy)o.buy={}; if(!o.mine)o.mine=[];
+  if(!o.lang)o.lang="zh"; o.seeded=true; return o;
+}
+function bootstrap(){
+  var local=null;
+  try{ local=JSON.parse(localStorage.getItem(LS)||"null") }catch(e){}
+  return fetch("glaze-data.json",{cache:"no-store"})
+    .then(function(r){ return r.ok?r.json():null })
+    .catch(function(){ return null })
+    .then(function(remote){
+      repoData=remote;
+      if(local&&local.seeded){ S=normalize(local); dirty=true }
+      else if(remote&&remote.glazes){ S=normalize(remote) }
+      else { S=seedFrom(local||{}) }
+    });
+}
+
+/* ================= 持久化 ================= */
+function persist(){
+  dirty=true;
+  try{ localStorage.setItem(LS,JSON.stringify(S)) }catch(e){}
+}
+function resetToRepo(){
+  if(!repoData||!repoData.glazes)return;
+  S=normalize(JSON.parse(JSON.stringify(repoData)));
+  dirty=false;
+  try{ localStorage.removeItem(LS) }catch(e){}
+  render();
+}
+function downloadJson(){
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download="glaze-data.json";
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url) },1000);
+}
+
+/* ================= 工具 ================= */
+function G(id){for(var i=0;i<S.glazes.length;i++)if(S.glazes[i].id===id)return S.glazes[i];return null}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function swHtml(c){return c==="CLEAR"?'<span class="sw clear"></span>':'<span class="sw" style="background:'+esc(c)+'"></span>'}
+function gb(g){return S.lang==="en"?(g.b_en||g.b):g.b}
+function gs(g){return S.lang==="en"?(g.s_en||g.s):g.s}
+function gl(g){return S.lang==="en"?(g.l_en||g.l):g.l}
+function tn(t){return S.lang==="en"?(t.note_en||t.note):t.note}
+var RISKK={high:"p-high",mid:"p-mid",low:"p-low",na:"p-na"};
+function riskLbl(r){var i={low:0,mid:1,high:2,na:3}[r];return L().riskOpts[i]}
+function foodLbl(f){return f==="y"?("✓ "+L().foodOpts[0]):f==="q"?("⚠ "+L().foodOpts[1]):f==="n"?("✕ "+L().foodOpts[2]):"—"}
+
+/* 合成试片示意图 */
+function hx(c){ if(c==="CLEAR")return[201,180,154]; c=c.replace("#","");
+  if(c.length===3)c=c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+  var n=parseInt(c,16); return [(n>>16)&255,(n>>8)&255,n&255] }
+function shade(c,amt){ var r=hx(c); return "rgb("+r.map(function(v){
+  return Math.max(0,Math.min(255,Math.round(v+amt))) }).join(",")+")" }
+function rgba(c,a){ var r=hx(c); return "rgba("+r.join(",")+","+a+")" }
+function tileSvg(B,Tp,i){
+  var CLAY="#C2AC90";
+  var bTrans = B.col==="CLEAR"||B.kind==="transparent";
+  var bFill = bTrans ? rgba(B.col==="CLEAR"?"#C2AC90":B.col,.55) : B.col;
+  var flow = Tp ? (Tp.risk==="high"?96:Tp.risk==="mid"?84:70) : 0;
+  var gid="g"+i, cid="c"+i;
+  var s='<svg viewBox="0 0 74 118" role="img" aria-label="schematic">';
+  s+='<defs><clipPath id="'+cid+'"><rect x="5" y="5" width="64" height="108" rx="3"/></clipPath>';
+  if(Tp){ s+='<linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0" stop-color="'+(Tp.col==="CLEAR"?rgba(CLAY,.3):Tp.col)+'"/>'+
+    '<stop offset="'+((flow-26)/flow).toFixed(2)+'" stop-color="'+(Tp.col==="CLEAR"?rgba(CLAY,.3):Tp.col)+'"/>'+
+    '<stop offset="1" stop-color="'+(Tp.col==="CLEAR"?rgba(CLAY,0):rgba(Tp.col,.05))+'"/></linearGradient></defs>'; }
+  else s+='</defs>';
+  s+='<g clip-path="url(#'+cid+')">';
+  s+='<rect x="5" y="5" width="64" height="108" fill="'+CLAY+'"/>';
+  s+='<rect x="5" y="5" width="64" height="108" fill="'+bFill+'"/>';
+  if(B.breaks) s+='<path d="M14 78 h46" stroke="'+shade(B.col,-34)+'" stroke-width="2.4" opacity=".55"/>';
+  if(Tp){
+    s+='<rect x="5" y="5" width="64" height="'+flow+'" fill="url(#'+gid+')"/>';
+    if(Tp.risk==="high"||Tp.risk==="mid")
+      s+='<rect x="5" y="'+(flow-9)+'" width="64" height="7" fill="'+(Tp.col==="CLEAR"?rgba(CLAY,.4):shade(Tp.col,-26))+'" opacity=".7"/>';
+    if(Tp.breaks) s+='<path d="M14 40 h46" stroke="'+(Tp.col==="CLEAR"?rgba(CLAY,.6):shade(Tp.col,-42))+'" stroke-width="2.6" opacity=".8"/>';
+  }
+  if((Tp?!Tp.matte:!B.matte)) s+='<path d="M14 12 L26 12 L15 104 L9 104 Z" fill="#fff" opacity=".10"/>';
+  s+='<rect x="5" y="103" width="64" height="10" fill="'+CLAY+'"/>';
+  s+='</g><rect x="5" y="5" width="64" height="108" rx="3" fill="none" stroke="'+rgba("#1B211E",.22)+'"/></svg>';
+  return s;
+}
+
+/* ================= 推荐引擎 ================= */
+function likedProfile(){
+  var p={shino:0,flux:0,transparentBase:0,matteBase:0,phase:0,contrast:0,n:0};
+  Object.keys(S.likes).forEach(function(k){
+    if(!S.likes[k])return; var q=k.split(">"),B=G(q[0]),Tp=G(q[1]); if(!B||!Tp)return;
+    p.n++;
+    if(Tp.kind==="shino")p.shino++;
+    if(Tp.kind==="flux")p.flux++;
+    if(B.kind==="transparent")p.transparentBase++;
+    if(B.matte)p.matteBase++;
+    if(B.kind==="phase"&&Tp.kind==="phase")p.phase++;
+    if(Math.abs(B.dark-Tp.dark)>=2)p.contrast++;
+  });
+  return p;
+}
+function candidates(){
+  var gl=S.glazes,out=[],used={},P=likedProfile();
+  S.tiles.forEach(function(t){ if(t.top) used[t.base+">"+t.top]=1 });
+  for(var i=0;i<gl.length;i++)for(var j=0;j<gl.length;j++){
+    var B=gl[i],Tp=gl[j];
+    if(B.id===Tp.id)continue;
+    if(B.kind==="wash"||Tp.kind==="wash")continue;
+    var key=B.id+">"+Tp.id;
+    if(used[key])continue;
+    var sc=0,why=[];
+    if(B.risk==="high")sc-=6; else if(B.risk==="low"){sc+=3;why.push("stableBase")}
+    if(Tp.risk==="high"){sc+=3;why.push("flowTop")} else if(Tp.risk==="mid")sc+=2;
+    if(Tp.breaks){sc+=2;why.push("breakTop")}
+    if(Tp.kind==="shino"){
+      if(B.dark>=3){sc+=7;why.push("shinoBlack")}
+      else if(B.dark>=2){sc+=4;why.push("shinoDark")}
+      else if(B.kind==="liner"){sc+=2;why.push("shinoLiner")}
+    }
+    if(B.kind==="transparent"&&Tp.breaks){sc+=2;why.push("clearBase")}
+    if(Tp.kind==="transparent"&&B.matte){sc+=2;why.push("clearMatte")}
+    var d=Math.abs(B.dark-Tp.dark);
+    if(d>=2){sc+=2;why.push("contrast")} else if(d===0)sc-=1;
+    if((B.hue==="cool"&&Tp.hue==="warm")||(B.hue==="warm"&&Tp.hue==="cool")){sc+=1;why.push("hueClash")}
+    if(B.kind==="phase"&&Tp.kind==="phase"){sc+=2;why.push("phase")}
+    if(B.matte&&!Tp.matte)sc+=1;
+    var extreme=(B.risk==="high"&&Tp.risk==="high"); if(extreme)sc-=2;
+    if(Tp.kind==="flux")why.push("fluxNote");
+    /* Like 反馈 */
+    if(P.n){
+      var bonus=0;
+      if(Tp.kind==="shino")bonus+=P.shino;
+      if(Tp.kind==="flux")bonus+=P.flux;
+      if(B.kind==="transparent")bonus+=P.transparentBase;
+      if(B.matte)bonus+=P.matteBase;
+      if(B.kind==="phase"&&Tp.kind==="phase")bonus+=P.phase;
+      if(d>=2)bonus+=P.contrast;
+      if(bonus>0){ sc+=Math.min(4,Math.round(bonus*1.2)); why.push("likeSim") }
+    }
+    if(sc<3)continue;
+    out.push({key:key,base:B,top:Tp,score:sc,why:why,extreme:extreme,
+      risky:(Tp.risk==="high"||Tp.risk==="mid"||B.risk==="high"),liked:!!S.likes[key]});
+  }
+  out.sort(function(a,b){ return (b.liked?1:0)-(a.liked?1:0) || b.score-a.score });
+  return out;
+}
+
+/* ================= 渲染 ================= */
+var TABS=["glazes","combos","tiles","gaps","qa","style","ref","data"];
+var cur="glazes",editing=null,comboFilter="safe",tileFilter="all",groupBy="hue";
+
+function shell(){
+  var l=L();
+  var counts={glazes:S.glazes.length,combos:candidates().length,
+    tiles:S.tiles.filter(function(t){return t.status==="todo"}).length,
+    gaps:ROLES.filter(function(r){return S.glazes.filter(r.test).length<r.need}).length,
+    qa:S.qa.filter(function(q){return !q.a}).length,style:null,ref:null};
+  return '<header class="top"><div class="wrap">'+
+   '<div class="brandrow"><h1>GLAZE LAB</h1>'+
+   '<span class="mono" style="color:var(--muted)">'+l.tag+'</span>'+
+   '<span class="lang"><button data-lang="zh" aria-pressed="'+(S.lang!=="en")+'">中文</button>'+
+   '<button data-lang="en" aria-pressed="'+(S.lang==="en")+'">EN</button></span></div>'+
+   '<p class="sub">'+l.sub+'</p>'+
+   '<p class="savebar" id="savebar">'+(dirty?'<b>'+L().unsaved+'</b>':L().inSync)+'</p>'+
+   '<nav role="tablist">'+TABS.map(function(t){
+     return '<button role="tab" data-tab="'+t+'" aria-selected="'+(cur===t)+'">'+l.tabs[t]+
+       (counts[t]!=null?'<span class="n">'+counts[t]+'</span>':'')+'</button>' }).join("")+
+   '</nav></div></header><main class="wrap" id="main"></main>';
+}
+
+function glazeRow(g){
+  var l=L();
+  return '<tr><td><span class="nm">'+swHtml(g.col)+'<span><b>'+esc(g.n)+'</b><span class="cd">'+esc(g.c)+'</span></span></span></td>'+
+   '<td>'+esc(gl(g))+'</td><td class="mono">'+esc(g.cone)+'</td><td>'+esc(gs(g))+'</td><td>'+esc(gb(g))+'</td>'+
+   '<td><span class="pill '+RISKK[g.risk]+'">'+riskLbl(g.risk)+'</span></td>'+
+   '<td style="white-space:nowrap;font-size:12px">'+foodLbl(g.food)+'</td>'+
+   '<td style="white-space:nowrap"><button class="btn sm" data-edit="'+g.id+'">'+l.edit+'</button> '+
+   '<button class="btn sm danger" data-del="'+g.id+'">'+l.del+'</button></td></tr>';
+}
+var GROUPERS={
+  hue:{order:["warm","cool","neutral","white"],
+       key:function(g){return g.hue||"neutral"},
+       name:function(k){var l=L();return {warm:l.hueWarm,cool:l.hueCool,neutral:l.hueNeutral,white:l.hueWhite}[k]||k}},
+  flow:{order:["high","mid","na","low"],
+        key:function(g){return g.risk||"na"},
+        name:function(k){return riskLbl(k)}},
+  brand:{order:null,key:function(g){return gl(g)},name:function(k){return k}}
+};
+function groupedRows(){
+  var gp=GROUPERS[groupBy];
+  if(!gp) return S.glazes.map(glazeRow).join("");
+  var buckets={},order=[];
+  S.glazes.forEach(function(g){
+    var k=gp.key(g);
+    if(!buckets[k]){buckets[k]=[];order.push(k)}
+    buckets[k].push(g);
+  });
+  var keys = gp.order ? gp.order.filter(function(k){return buckets[k]}) : order.sort();
+  return keys.map(function(k){
+    var arr=buckets[k].slice().sort(function(a,b){return a.dark-b.dark||a.n.localeCompare(b.n)});
+    var strip=arr.map(function(g){
+      return g.col==="CLEAR"?'<i class="clear"></i>':'<i style="background:'+esc(g.col)+'"></i>' }).join("");
+    return '<tr class="grp"><td colspan="8"><span class="ghd"><b>'+esc(gp.name(k))+'</b>'+
+      '<span class="gn">'+arr.length+'</span><span class="gstrip">'+strip+'</span></span></td></tr>'+
+      arr.map(glazeRow).join("");
+  }).join("");
+}
+function vGlazes(){
+  var l=L();
+  var rows=groupedRows();
+  var e=editing||{};
+  var sel=function(id,label,opts,val){
+    return '<label class="fld">'+label+'<select id="f-'+id+'">'+opts.map(function(o,i){
+      return '<option value="'+o[0]+'"'+(String(val)===String(o[0])?" selected":"")+'>'+o[1]+'</option>' }).join("")+'</select></label>' };
+  var form=editing?'<div class="form">'+
+   '<label class="fld full">'+l.fName+'<input type="text" id="f-n" value="'+esc(e.n||"")+'"></label>'+
+   '<label class="fld">'+l.fCode+'<input type="text" id="f-c" value="'+esc(e.c||"")+'"></label>'+
+   '<label class="fld">'+l.fBrand+'<input type="text" id="f-l" value="'+esc(e.l||"")+'"></label>'+
+   '<label class="fld">'+l.fCone+'<input type="text" id="f-cone" value="'+esc(e.cone||"5–6")+'"></label>'+
+   '<label class="fld">'+l.fSurf+'<input type="text" id="f-s" value="'+esc(e.s||"")+'"></label>'+
+   '<label class="fld">'+l.fCol+'<input type="text" id="f-col" value="'+esc(e.col||"#888888")+'"></label>'+
+   sel("dark",l.fDark,l.darkOpts.map(function(x,i){return [i,x]}),e.dark==null?1:e.dark)+
+   sel("hue",l.fHue,[["warm",l.hueOpts[0]],["cool",l.hueOpts[1]],["neutral",l.hueOpts[2]],["white",l.hueOpts[3]]],e.hue||"neutral")+
+   sel("kind",l.fKind,[["standard",l.kindOpts[0]],["liner",l.kindOpts[1]],["flux",l.kindOpts[2]],["shino",l.kindOpts[3]],["phase",l.kindOpts[4]],["transparent",l.kindOpts[5]],["wash",l.kindOpts[6]]],e.kind||"standard")+
+   sel("risk",l.fRisk,[["low",l.riskOpts[0]],["mid",l.riskOpts[1]],["high",l.riskOpts[2]],["na",l.riskOpts[3]]],e.risk||"low")+
+   sel("food",l.fFood,[["y",l.foodOpts[0]],["q",l.foodOpts[1]],["n",l.foodOpts[2]]],e.food||"q")+
+   sel("matte",l.fMatte,[[0,l.no],[1,l.yes]],e.matte==null?0:e.matte)+
+   sel("breaks",l.fBreaks,[[1,l.doBreak],[0,l.noBreak]],e.breaks==null?1:e.breaks)+
+   '<label class="fld full">'+l.fBehav+'<input type="text" id="f-b" value="'+esc(e.b||"")+'"></label>'+
+   '<div class="full bar" style="margin:0"><button class="btn pri" id="f-save">'+l.save+'</button>'+
+   '<button class="btn" id="f-cancel">'+l.cancel+'</button></div></div>':"";
+  return '<h2>'+l.gTitle+'</h2><p class="note">'+l.gNote+'</p>'+
+   '<div class="bar"><button class="btn pri" id="add">'+l.add+'</button>'+
+   '<span class="mono" style="color:var(--muted);margin-left:6px">'+l.groupBy+'</span>'+
+   [["hue",l.gHue],["flow",l.gFlow],["brand",l.gBrand],["none",l.gNone]].map(function(x){
+     return '<button class="chip" data-gb="'+x[0]+'" aria-pressed="'+(groupBy===x[0])+'">'+x[1]+'</button>'}).join("")+
+   '<span class="mono" style="color:var(--muted);margin-left:auto">'+l.total+' '+S.glazes.length+' '+l.unit+'</span></div>'+form+
+   '<div class="tw"><table><thead><tr>'+l.th.map(function(h){return '<th>'+h+'</th>'}).join("")+
+   '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+function comboCard(o,i){
+  var l=L(),B=o.base,Tp=o.top;
+  return '<div class="combo'+(o.liked?" liked":"")+(o.mine?" mine":"")+'">'+
+   '<div class="viz">'+tileSvg(B,Tp,i)+'<div class="cap">'+l.schematic+'</div></div>'+
+   '<div class="rt">'+
+   (o.mine?'<span class="minetag">'+l.mineTag+'</span>':'')+
+   '<span class="lay">'+swHtml(B.col)+'<span class="t"><b>'+esc(B.n)+'</b><small>'+l.base+'</small></span></span>'+
+   (Tp?'<span class="lay">'+swHtml(Tp.col)+'<span class="t"><b>'+esc(Tp.n)+'</b><small>'+l.topL+'</small></span></span>':
+       '<span class="lay"><span class="sw" style="background:transparent;box-shadow:inset 0 0 0 1px var(--line)"></span><span class="t"><b style="color:var(--muted);font-weight:400">'+l.single+'</b></span></span>')+
+   '<div class="why">'+o.text+'</div>'+
+   (o.risky?'<div class="why risk">'+l.riskWarn+'</div>':'')+
+   '<div class="cfoot">'+
+   (o.key?'<button class="heart" data-like="'+o.key+'" aria-pressed="'+!!o.liked+'" title="'+l.likeHint+'">'+(o.liked?"♥":"♡")+'</button>':'')+
+   (Tp?'<button class="btn sm pri" data-add-tile="'+B.id+'>'+Tp.id+'">'+l.addTile+'</button>':'')+
+   (o.mine?'<button class="btn sm danger" data-mdel="'+o.mine+'">'+l.del+'</button>':'')+
+   (o.score!=null?'<span class="score">'+o.score+'</span>':'')+
+   '</div></div></div>';
+}
+var mineOpen=false;
+function vCombos(){
+  var l=L(),all=candidates(),seen={};
+  var mineCards=S.mine.map(function(m,i){
+    var B=G(m.base),Tp=m.top?G(m.top):null;
+    if(!B)return "";
+    return comboCard({base:B,top:Tp,text:esc(m.note||"—"),mine:m.id,
+      key:Tp?(B.id+">"+Tp.id):null,liked:Tp?!!S.likes[B.id+">"+Tp.id]:false,
+      risky:Tp&&(Tp.risk==="high"||Tp.risk==="mid")},"m"+i);
+  }).join("");
+
+  var list=all.filter(function(c){
+    if(comboFilter==="liked")return c.liked;
+    if(comboFilter==="safe"&&c.extreme)return false;
+    if(comboFilter==="extreme"&&!c.extreme)return false;
+    seen[c.base.id]=(seen[c.base.id]||0)+1; return seen[c.base.id]<=3;
+  }).slice(0,36);
+  var cards=list.map(function(c,i){
+    return comboCard({base:c.base,top:c.top,key:c.key,liked:c.liked,risky:c.risky,score:c.score,
+      text:(c.why.length?c.why.map(function(k){return tr(WHY[k])}).join(" · "):"—")},i);
+  }).join("");
+
+  var opts=function(sel,inc){ return (inc?'<option value="">'+l.mineNone+'</option>':'')+
+    S.glazes.map(function(g){return '<option value="'+g.id+'"'+(sel===g.id?" selected":"")+'>'+esc(g.n)+'</option>'}).join("") };
+  var form=mineOpen?'<div class="form">'+
+   '<label class="fld">'+l.mineBase+'<select id="m-base">'+opts("",false)+'</select></label>'+
+   '<label class="fld">'+l.mineTop+'<select id="m-top">'+opts("",true)+'</select></label>'+
+   '<label class="fld full">'+l.mineNote+'<textarea id="m-note" style="min-height:72px" placeholder="'+esc(l.mineNotePh)+'"></textarea></label>'+
+   '<div class="full bar" style="margin:0"><button class="btn pri" id="m-save">'+l.mineSave+'</button>'+
+   '<button class="btn" id="m-cancel">'+l.cancel+'</button></div></div>':"";
+
+  var nLiked=Object.keys(S.likes).filter(function(k){return S.likes[k]}).length;
+  return '<h2>'+l.cTitle+'</h2><p class="note">'+l.cNote+'</p>'+
+   '<div class="bar"><button class="btn pri" id="mine-toggle">'+l.mineAdd+'</button>'+
+   [["safe",l.cSafe],["extreme",l.cExtreme],["liked",l.cLiked+" "+nLiked],["mine",l.cMine+" "+S.mine.length],["all",l.cAll]].map(function(x){
+     return '<button class="chip" data-cf="'+x[0]+'" aria-pressed="'+(comboFilter===x[0])+'">'+x[1]+'</button>'}).join("")+
+   '<span class="mono" style="color:var(--muted);margin-left:auto">'+all.length+' '+l.cCand+'</span></div>'+form+
+   (comboFilter==="mine"
+     ? (S.mine.length?'<div class="grid">'+mineCards+'</div>':'<p class="empty">'+l.mineEmpty+'</p>')
+     : (S.mine.length&&comboFilter!=="liked"?'<div class="grid" style="margin-bottom:18px">'+mineCards+'</div>':'')+
+       (list.length?'<div class="grid">'+cards+'</div>':'<p class="empty">—</p>'));
+}
+
+function vTiles(){
+  var l=L(),ST=l.stat;
+  var list=S.tiles.filter(function(t){return tileFilter==="all"||t.status===tileFilter});
+  var c={};["todo","glazed","fired","done","fail"].forEach(function(k){c[k]=S.tiles.filter(function(t){return t.status===k}).length});
+  var rows=list.map(function(t){
+    var B=G(t.base),Tp=t.top?G(t.top):null;
+    var cls=t.status==="done"?"done":t.status==="fail"?"fail":t.status==="fired"?"fired":"";
+    return '<div class="tile '+cls+'">'+swHtml(B?B.col:"#888")+'<div class="body">'+
+     '<div class="hd"><span class="code">'+esc(t.id)+'</span><span class="ttl">'+esc(B?B.n:"?")+
+     (Tp?' <span style="color:var(--muted)">＋</span> '+esc(Tp.n):' <span style="color:var(--muted);font-weight:400">'+l.single+'</span>')+'</span></div>'+
+     '<div class="desc">'+esc(tn(t))+'</div>'+
+     (t.result?'<div class="res"><b>'+l.resLabel+'</b>'+esc(t.result)+'</div>':'')+
+     (t.photo?'<div class="ph"><img src="photos/'+esc(t.photo)+'" alt="'+esc(t.id)+'" loading="lazy"></div>':'')+
+     '<div class="bar" style="margin:10px 0 0">'+
+     Object.keys(ST).map(function(k){return '<button class="chip" data-st="'+t.id+'|'+k+'" aria-pressed="'+(t.status===k)+'">'+ST[k]+'</button>'}).join("")+
+     '<button class="btn sm" data-res="'+t.id+'">'+l.fillRes+'</button>'+
+     '<button class="btn sm" data-photo="'+t.id+'">'+(t.photo?l.photo:l.photoAdd)+'</button>'+
+     '<button class="btn sm danger" data-tdel="'+t.id+'">'+l.del+'</button></div></div></div>' }).join("");
+  return '<h2>'+l.tTitle+'</h2><p class="note">'+l.tNote+'</p><div class="bar">'+
+   '<button class="chip" data-tf="all" aria-pressed="'+(tileFilter==="all")+'">'+l.allT+' '+S.tiles.length+'</button>'+
+   ["todo","glazed","fired","done","fail"].map(function(k){
+     return '<button class="chip" data-tf="'+k+'" aria-pressed="'+(tileFilter===k)+'">'+ST[k]+' '+c[k]+'</button>'}).join("")+
+   '</div>'+(list.length?rows:'<p class="empty">—</p>');
+}
+
+function vGaps(){
+  var l=L();
+  var roles=ROLES.map(function(r){
+    var have=S.glazes.filter(r.test);
+    var st=have.length<r.need?"gap":(have.length>r.cap?"full":"ok");
+    var lbl=st==="gap"?l.lack:st==="full"?l.satur:l.enough;
+    return '<div class="role"><span class="dot '+st+'"></span><div class="txt"><b>'+tr({zh:r.label,en:r.label_en})+'</b>'+
+     '<span>'+tr({zh:r.desc,en:r.desc_en})+'</span>'+
+     (have.length?'<span class="have">'+have.map(function(g){return esc(g.n)}).join(" · ")+'</span>'
+       :'<span class="have" style="color:var(--hi)">'+l.none+'</span>')+
+     '</div><span class="cnt">'+have.length+' / '+l.need+' '+r.need+' · '+lbl+'</span></div>' }).join("");
+  var h={warm:0,cool:0,neutral:0,white:0};
+  S.glazes.forEach(function(g){ if(h[g.hue]!=null)h[g.hue]++ });
+  var G_={P1:[{zh:"釉 · 四支",en:"Glazes — four"},{zh:"全部 cone 5–6，同窑兼容。只列四支是刻意的——你柜子的问题是重复，不是数量少。",en:"All cone 5–6 and compatible with what you have. Four is deliberate — your shelf's problem is duplication, not scarcity."}],
+          P2:[{zh:"原料 · 改造现有成品釉",en:"Raw materials — to modify what you own"},{zh:"你只买成品釉，等于只能用厂家给的可能性。加这几样粉，同样的瓶子能变出上百种。",en:"Buying only commercial glazes limits you to the maker's options. These powders turn the same bottles into hundreds."}],
+          P3:[{zh:"先别买 · 有前置条件",en:"Hold — preconditions apply"},null]};
+  var groups={}; BUY.forEach(function(b){(groups[b.g]=groups[b.g]||[]).push(b)});
+  var buy=["P1","P2","P3"].map(function(k){
+    return '<div class="sec"><h3><span class="pill '+(k==="P1"?"p-low":"p-na")+'" style="margin-right:8px">'+k+'</span>'+tr(G_[k][0])+'</h3>'+
+     (G_[k][1]?'<p class="note" style="margin-bottom:14px">'+tr(G_[k][1])+'</p>':'')+
+     '<ul class="items">'+groups[k].map(function(b){
+       return '<li class="item"><input type="checkbox" data-buy="'+b.id+'"'+(S.buy[b.id]?" checked":"")+'>'+
+        '<span class="itxt"><b>'+esc(tr({zh:b.t,en:b.t_en}))+'</b><span class="sm">'+esc(tr({zh:b.w,en:b.w_en}))+'</span></span></li>'}).join("")+
+     '</ul></div>' }).join("");
+  return '<h2>'+l.gapTitle+'</h2><p class="note">'+l.gapNote+'</p>'+
+   '<div class="card" style="margin-bottom:24px"><h4>'+l.roleCover+'</h4><div style="margin-top:6px">'+roles+'</div>'+
+   '<p style="margin-top:14px;font-family:var(--f-m);font-size:11.5px;color:var(--muted)">'+l.hueDist+'：'+
+   l.warm+' '+h.warm+' · '+l.cool+' '+h.cool+' · '+l.neutral+' '+h.neutral+' · '+l.white+' '+h.white+'</p></div>'+buy;
+}
+
+function vQa(){
+  var l=L();
+  var items=S.qa.map(function(q){
+    return '<div class="qa"><div class="q"><span class="mk">Q</span><span>'+esc(q.q)+'</span></div>'+
+     (q.a?'<div class="a"><span class="mk">A</span>'+esc(q.a)+'</div>':'<div class="pend">'+l.qaPend+'</div>')+
+     '<div class="bar" style="margin:10px 0 0"><button class="btn sm danger" data-qdel="'+q.id+'">'+l.qaDel+'</button></div></div>' }).join("");
+  var open=S.qa.filter(function(q){return !q.a}).length;
+  return '<h2>'+l.qaTitle+'</h2><p class="note">'+l.qaNote+'</p>'+
+   '<textarea id="qa-in" placeholder="'+esc(l.qaPh)+'"></textarea>'+
+   '<div class="bar" style="margin-top:12px"><button class="btn pri" id="qa-add">'+l.qaAdd+'</button>'+
+   (open?'<button class="btn" id="qa-copy">'+l.qaCopy+' ('+open+')</button>':'')+
+   '<span class="mono" id="qa-msg" style="color:var(--accent)"></span></div>'+
+   (S.qa.length?'<div style="margin-top:20px">'+items+'</div>':'<p class="empty">'+l.qaEmpty+'</p>');
+}
+
+function vStyle(){
+  var l=L();
+  var cards=[
+   {h:{zh:"方向",en:"Direction"},p:{zh:"流动窑变、多层叠釉；哑光/肌理/裂纹；传统釉（青瓷、天目、灰釉、钧）。",en:"Flowing and layered surfaces; matte, texture and crackle; traditional glazes — celadon, tenmoku, ash, jun."}},
+   {h:{zh:"已排除",en:"Ruled out"},p:{zh:"缩釉 / crawl —— 你明确说不喜欢。所以肌理方向只走开片和析晶哑光。",en:"Crawl — you said you don't like it. So the texture direction runs through craze and crystalline mattes only."}},
+   {h:{zh:"烧成条件（已确认）",en:"Firing (confirmed)"},p:{zh:"代烧点烧 cone 5–6，且收流动釉。全柜有效，试片计划可以开跑。慢冷曲线还没问。",en:"The firing service fires cone 5–6 and accepts runny glazes. The whole shelf is valid and the tile plan can run. Slow cool not yet asked about."}},
+   {h:{zh:"待确认：气氛",en:"Unconfirmed: atmosphere"},w:1,p:{zh:"极可能是电窑氧化（cone 5–6 做还原很少见）。若确为氧化，真青瓷和铜红出局，传统釉方向只剩铁系和分相蓝。",en:"Almost certainly electric oxidation — reduction is rare at cone 5–6. If so, real celadon and copper red are out, and the traditional direction narrows to iron surfaces and phase-separated blues."}}
+  ].map(function(c){ return '<div class="card'+(c.w?" warn":"")+'"><h4>'+tr(c.h)+'</h4><p>'+tr(c.p)+'</p></div>' }).join("");
+  return '<h2>'+l.sTitle+'</h2><p class="note">'+l.sNote+'</p>'+
+   '<div class="hint">'+l.sHint+'</div>'+
+   '<textarea id="style-t" placeholder="'+esc(l.sPh)+'">'+esc(S.style)+'</textarea>'+
+   '<div class="bar" style="margin-top:12px"><button class="btn pri" id="style-save">'+l.save+'</button>'+
+   '<span class="mono" id="style-msg" style="color:var(--accent)"></span></div>'+
+   '<div class="sec"><h3>'+l.sKnown+'</h3><div class="grid">'+cards+'</div></div>';
+}
+
+function vRef(){
+  var l=L(),en=S.lang==="en";
+  return '<h2>'+l.refTitle+'</h2><p class="note">'+l.refNote+'</p>'+
+   '<div class="ok-box"><b>'+(en?"Resolved: ":"已解除：")+'</b>'+(en
+    ?'That clear is confirmed as Amaco HF-9 Zinc-Free Clear, cone 5–10, compatible with everything else. Zinc-free means it will not push chrome-green underglazes toward brown — making it your default for underglaze work under a clear.'
+    :'那瓶 Clear 确认是 Amaco HF-9 Zinc-Free Clear，cone 5–10，同窑兼容。无锌意味着它不会把铬绿系釉下彩推向褐色，是你以后画釉下彩罩透明的默认选择。')+'</div>'+
+   '<div class="ok-box"><b>'+(en?"Confirmed with the firing service: ":"代烧点已确认：")+'</b>'+(en
+    ?'they fire <b>cone 5–6</b> and they <b>accept runny glazes</b>. Every glaze on the shelf is valid, and the whole test-tile plan including the C tier is cleared to run. Keep using cookies anyway — accepting runny work almost always means "as long as you protect the shelf".'
+    :'烧 <b>cone 5–6</b>，<b>收流动釉</b>。你这一柜子全部有效，整套试片计划包括 C 组都可以开跑。接釉饼照垫——代烧点说收流动釉，通常隐含「你得自己护好棚板」。')+'</div>'+
+   '<div class="hint"><b>'+(en?"Still open — atmosphere: ":"仍待确认 —— 气氛：")+'</b>'+(en
+    ?'A cone 5–6 firing service is almost certainly an <b>electric kiln, i.e. oxidation</b> — reduction at this temperature is rare, since reduction work is normally cone 10 gas. Treat oxidation as the working assumption, but settle it, because it decides whether the traditional-glaze direction is possible at all. The cheapest way to ask: '
+    :'烧 cone 5–6 的代烧点，几乎可以肯定是<b>电窑，也就是氧化焰</b>——这个温度段做还原很少见，还原一般是 cone 10 气窑。先按氧化焰当工作假设，但还是要问死，因为它决定传统釉那条路走不走得通。最省事的问法：')+'<br>'+
+    '<span class="mono">Is it an electric kiln?</span><br>'+
+    '<span class="mono">Do you offer a slow-cool schedule, or can I request a specific firing schedule?</span><br><br>'+
+    (en?'If it is oxidation: real celadon (Fe²⁺) and copper red are off the table. Saturated Iron and Copper Blue still work — jun\'s opalescent blue is phase separation, not an atmosphere effect.'
+       :'如果是氧化：真青瓷（Fe²⁺）和铜红彻底出局。Saturated Iron 和 Copper Blue 依然成立——钧的乳光蓝靠的是分相，不是气氛。')+'</div>'+
+   '<div class="grid">'+
+   '<div class="card"><h4>'+(en?"Application":"施釉")+'</h4>'+(en
+    ?'<p><b>Amaco PC / PCF:</b> three thick even brushed coats, alternating direction. Too thin reads "splotchy and incomplete".</p><p><b>Coyote:</b> 2–3 brushed coats alternating direction; dipping is a count of three. Leave ~6 mm bare at the foot.</p><p><b>Coyote\'s layering rule:</b> keep the second glaze to the upper half, so it has room to flow.</p><p><b>Dipping ≠ brushing versions</b> — Amaco states dry dipping glazes are harder to layer.</p><p><b>Retest every new batch number.</b></p>'
+    :'<p><b>Amaco PC / PCF：</b>三层厚而均匀的刷涂，交替方向。太薄会「花而不完整」。</p><p><b>Coyote：</b>刷涂 2–3 层交替方向；浸釉「数三下」。底足留约 6mm 不上釉。</p><p><b>Coyote 叠釉铁律：</b>第二支釉只施上半部，给流动留空间。</p><p><b>浸釉版 ≠ 刷釉版</b>——Amaco 明确说干粉浸釉版比刷釉版难叠。</p><p><b>换批号必重测。</b></p>')+'</div>'+
+   '<div class="card"><h4>'+(en?"Firing":"烧成")+'</h4>'+(en
+    ?'<p><b>Witness cones, not the controller</b> — Coyote is emphatic. Target between cone 5 and cone 6.</p><p><b>Automatic kilns:</b> cone 5, Fast, 15-minute hold.</p><p>Only the Crystalline, Slow-Cool Crystal and Constellation families are designed for slow cooling. Nothing you own needs it.</p>'
+    :'<p><b>以标准测温锥为准，不是窑控器数字</b>——Coyote 反复强调。目标烧到 cone 5 与 6 之间。</p><p><b>自动窑推荐：</b>cone 5、Fast 程序、保温 15 分钟。</p><p>只有 Crystalline / Slow-Cool Crystal / Constellation 三个系列为慢冷设计。你现有的釉都不需要慢冷。</p>')+
+    '<pre class="sched">'+(en?"Coyote slow cool (crystalline only)":"Coyote 慢冷曲线（仅结晶釉）")+'\n100 °F/hr → 220 °F\n350 °F/hr → 2000 °F\n150 °F/hr → 2200 °F hold 15\n500 °F/hr → 2150 °F hold 15\n125 °F/hr → 1400 °F</pre></div>'+
+   '<div class="card warn"><h4>'+(en?"Kiln-load conflict":"排窑冲突")+'</h4><p>'+(en
+    ?'Speedball Orange Creamsicle is flagged "no slow cool"; Coyote crystalline glazes require one. These two <b>cannot share a firing</b>.'
+    :'Speedball Orange Creamsicle 官方注明「不可慢冷」，Coyote 结晶釉必须慢冷。这两类<b>不能进同一窑</b>。')+'</p></div>'+
+   '<div class="card warn"><h4>'+(en?"Colourant chemistry":"着色剂化学")+'</h4><p>'+(en
+    ?'Amaco, Mayco, Coyote and Speedball <b>publish none</b> of it for these glazes. The only maker-confirmed colourant on the shelf is copper in SW-304 Copper Wash. Any claim about rutile, iron or cobalt content is speculation.'
+    :'Amaco、Mayco、Coyote、Speedball 都<b>不公开</b>这些釉的着色剂配比。全柜唯一由厂商确认成分的是 SW-304 Copper Wash（含铜）。任何关于金红石、铁、钴含量的说法都是推测。')+'</p></div>'+
+   '<div class="card warn"><h4>'+(en?"Food safety unconfirmed":"食安未确认")+'</h4><p>'+(en
+    ?'Mayco SW-304 Copper Wash (no dinnerware-safe field on the maker\'s page or four retailers); the three Clay Art Center glazes (lead-free only); Coyote Green Shino is explicitly not for foodware and five of the shino set contain cadmium. Keep all of these off food surfaces.'
+    :'Mayco SW-304 Copper Wash（厂商页与四家经销商均无 dinnerware-safe 字段）；Clay Art Center 三支（官网只标 lead-free）；Coyote Green Shino 明示不可食器，Shino 套装中 5 支含镉。食器内壁一律避开。')+'</p></div></div>'+
+   '<div class="sec"><h3>'+l.sources+'</h3><p class="src">'+
+   ['https://shop.amaco.com/glazes-underglazes/high-fire-glazes/pc-potters-choice/|Amaco PC',
+    'https://shop.amaco.com/glazes-underglazes/high-fire-glazes/pcf-potters-choice-flux/|Amaco PCF Flux',
+    'https://shop.amaco.com/glazes-underglazes/high-fire-glazes/c-celadon/|Amaco Celadon',
+    'https://amaco.com/resources/blog/choosing-a-clear-glaze|Amaco clear guide',
+    'https://coyoteclay.com/ShinoOverlap.html|Coyote Shino overlaps',
+    'https://www.coyoteclay.com/Instructions.html|Coyote instructions',
+    'https://www.coyoteclay.com/Safety.html|Coyote safety',
+    'https://www.maycocolors.com/product/sw-304-copper-wash/|Mayco SW-304',
+    'https://www.speedballart.com/mid-fire-glaze-orange-creamsicle/|Speedball 002129',
+    'https://clayartcenter.net/product/clay-art-center-mid-range-glazes-gl227-shore-break/|CAC Shore Break'
+   ].map(function(x){var p=x.split("|");return '<a href="'+p[0]+'" target="_blank" rel="noopener">'+p[1]+'</a>'}).join(" · ")+'</p></div>';
+}
+
+function vData(){
+  var l=L(),nLike=Object.keys(S.likes).filter(function(k){return S.likes[k]}).length;
+  return '<h2>'+l.dTitle+'</h2><p class="note">'+l.dNote+'</p>'+
+   '<div class="card" style="margin-bottom:20px"><h4>'+l.dStat+'</h4>'+
+   '<p class="mono" style="font-size:12.5px;color:var(--ink-2)">'+
+   S.glazes.length+' '+l.dGlaze+' · '+S.tiles.length+' '+l.dTile+' · '+
+   S.mine.length+' '+l.dMine+' · '+S.qa.length+' '+l.dQa+' · '+nLike+' '+l.dLike+'</p></div>'+
+   '<div class="bar">'+
+   '<button class="btn pri" id="d-dl">'+l.dDownload+'</button>'+
+   '<button class="btn" id="d-copy">'+l.dCopy+'</button>'+
+   '<button class="btn" id="d-imp">'+l.dImport+'</button>'+
+   (dirty&&repoData?'<button class="btn danger" id="d-reset">'+l.dReset+'</button>':'')+
+   '<span class="mono" id="d-msg" style="color:var(--accent)"></span></div>'+
+   '<textarea id="d-io" placeholder="'+esc(l.dPh)+'"></textarea>'+
+   '<div class="ok-box" style="margin-top:18px">'+l.dVersions+'</div>';
+}
+function render(){
+  document.getElementById("root").innerHTML=shell();
+  var v={glazes:vGlazes,combos:vCombos,tiles:vTiles,gaps:vGaps,qa:vQa,style:vStyle,ref:vRef,data:vData}[cur];
+  document.getElementById("main").innerHTML=v();
+}
+
+/* ================= 事件 ================= */
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest&&ev.target.closest("button"); if(!t)return;
+  var l=L();
+  if(t.dataset.lang){ S.lang=t.dataset.lang; persist(); render(); return }
+  if(t.dataset.tab){ cur=t.dataset.tab; editing=null; render(); window.scrollTo(0,0); return }
+  if(t.dataset.cf){ comboFilter=t.dataset.cf; render(); return }
+  if(t.dataset.tf){ tileFilter=t.dataset.tf; render(); return }
+  if(t.dataset.gb){ groupBy=t.dataset.gb; render(); return }
+
+  if(t.dataset.like){ var k=t.dataset.like; S.likes[k]=!S.likes[k]; persist(); render(); return }
+
+  if(t.id==="mine-toggle"){ mineOpen=!mineOpen; render(); return }
+  if(t.id==="m-cancel"){ mineOpen=false; render(); return }
+  if(t.id==="m-save"){
+    var mb=document.getElementById("m-base").value, mt=document.getElementById("m-top").value,
+        mn=document.getElementById("m-note").value.trim();
+    if(!mb)return;
+    if(mt===mb)mt="";
+    S.mine.unshift({id:"m"+Date.now(),base:mb,top:mt||null,note:mn,at:new Date().toISOString().slice(0,10)});
+    mineOpen=false; comboFilter="mine"; persist(); render(); return;
+  }
+  if(t.dataset.mdel){ S.mine=S.mine.filter(function(x){return x.id!==t.dataset.mdel}); persist(); render(); return }
+
+  if(t.id==="add"){ editing={dark:1,hue:"neutral",kind:"standard",risk:"low",food:"q",matte:0,breaks:1,cone:"5–6",col:"#888888"}; render(); return }
+  if(t.dataset.edit){ editing=Object.assign({},G(t.dataset.edit)); render(); return }
+  if(t.id==="f-cancel"){ editing=null; render(); return }
+  if(t.id==="f-save"){
+    var g_=function(k){var el=document.getElementById("f-"+k);return el?el.value.trim():""};
+    if(!g_("n")){ alert(l.needName); return }
+    var ng={id:editing.id||("g"+Date.now()),n:g_("n"),c:g_("c")||"—",l:g_("l")||"—",cone:g_("cone")||"5–6",
+      s:g_("s")||"—",b:g_("b")||"—",col:g_("col")||"#888888",dark:+g_("dark"),hue:g_("hue"),
+      kind:g_("kind"),risk:g_("risk"),food:g_("food"),matte:+g_("matte"),breaks:+g_("breaks"),tags:editing.tags||[]};
+    if(editing.id){for(var i=0;i<S.glazes.length;i++)if(S.glazes[i].id===ng.id)S.glazes[i]=ng}
+    else S.glazes.push(ng);
+    editing=null; persist(); render(); return;
+  }
+  if(t.dataset.del){
+    var gx=G(t.dataset.del);
+    if(gx&&confirm(l.confirmDel.replace("%s",gx.n))){
+      S.glazes=S.glazes.filter(function(x){return x.id!==t.dataset.del});
+      S.tiles=S.tiles.filter(function(x){return x.base!==t.dataset.del&&x.top!==t.dataset.del});
+      persist(); render();
+    } return;
+  }
+  if(t.dataset.addTile){
+    var p=t.dataset.addTile.split(">"),B=G(p[0]),Tp=G(p[1]),n=1;
+    S.tiles.forEach(function(x){ if(/^N\d+$/.test(x.id)) n=Math.max(n,+x.id.slice(1)+1) });
+    S.tiles.push({id:"N"+n,tier:"+",base:p[0],top:p[1],status:"todo",result:"",
+      note:B.n+" 满施 ＋ "+Tp.n+" 上半部。"+(Tp.risk==="high"?"⚠ 必垫接釉饼，面釉只上 ⅓。":""),
+      note_en:B.n+" full, "+Tp.n+" upper half."+(Tp.risk==="high"?" ⚠ Cookie required; top third only.":"")});
+    persist(); render(); return;
+  }
+  if(t.dataset.st){ var q=t.dataset.st.split("|");
+    for(var j=0;j<S.tiles.length;j++)if(S.tiles[j].id===q[0])S.tiles[j].status=q[1];
+    persist(); render(); return }
+  if(t.dataset.photo){
+    for(var pz=0;pz<S.tiles.length;pz++)if(S.tiles[pz].id===t.dataset.photo){
+      var fn=prompt(l.photoPrompt,S.tiles[pz].photo||"");
+      if(fn!==null){ S.tiles[pz].photo=fn.trim(); persist(); render() }
+    } return;
+  }
+  if(t.dataset.res){
+    for(var m=0;m<S.tiles.length;m++)if(S.tiles[m].id===t.dataset.res){
+      var r=prompt(l.resPrompt,S.tiles[m].result||"");
+      if(r!==null){ S.tiles[m].result=r; if(S.tiles[m].status==="todo")S.tiles[m].status="fired"; persist(); render() }
+    } return }
+  if(t.dataset.tdel){
+    if(confirm(l.confirmTDel.replace("%s",t.dataset.tdel))){
+      S.tiles=S.tiles.filter(function(x){return x.id!==t.dataset.tdel}); persist(); render() } return }
+
+  if(t.id==="qa-add"){
+    var ta=document.getElementById("qa-in"),val=ta.value.trim();
+    if(!val)return;
+    S.qa.unshift({id:"q"+Date.now(),q:val,a:"",at:new Date().toISOString().slice(0,10)});
+    persist(); render(); return;
+  }
+  if(t.id==="qa-copy"){
+    var open=S.qa.filter(function(x){return !x.a}).map(function(x,i){return (i+1)+". "+x.q}).join("\n");
+    var ta2=document.createElement("textarea"); ta2.value=open; ta2.style.position="fixed"; ta2.style.opacity="0";
+    document.body.appendChild(ta2); ta2.select();
+    try{ document.execCommand("copy") }catch(e){}
+    document.body.removeChild(ta2);
+    var msg=document.getElementById("qa-msg"); if(msg)msg.textContent=l.qaCopied;
+    return;
+  }
+  if(t.dataset.qdel){ S.qa=S.qa.filter(function(x){return x.id!==t.dataset.qdel}); persist(); render(); return }
+
+  if(t.id==="d-dl"){ downloadJson(); return }
+  if(t.id==="d-reset"){ resetToRepo(); return }
+  if(t.id==="d-copy"){
+    document.getElementById("d-io").value=JSON.stringify(S,null,2);
+    var ta3=document.getElementById("d-io"); ta3.select();
+    try{ document.execCommand("copy") }catch(e){}
+    var msg2=document.getElementById("d-msg"); if(msg2)msg2.textContent=l.dCopied;
+    return;
+  }
+  if(t.id==="d-imp"){
+    var msg3=document.getElementById("d-msg");
+    try{
+      var p3=JSON.parse(document.getElementById("d-io").value);
+      if(!p3||!p3.glazes||!p3.glazes.length) throw 0;
+      p3.seeded=true; if(!p3.likes)p3.likes={}; if(!p3.qa)p3.qa=[]; if(!p3.mine)p3.mine=[]; if(!p3.buy)p3.buy={};
+      S=p3; persist(); render();
+      var m4=document.getElementById("d-msg"); if(m4)m4.textContent=l.dOK;
+    }catch(e){ if(msg3)msg3.textContent=l.dBad }
+    return;
+  }
+  if(t.id==="style-save"){ S.style=document.getElementById("style-t").value; persist();
+    var sm=document.getElementById("style-msg"); if(sm)sm.textContent=L().saved; return }
+});
+document.addEventListener("change",function(ev){
+  var b=ev.target.dataset&&ev.target.dataset.buy;
+  if(b){ S.buy[b]=ev.target.checked; persist() }
+});
+
+bootstrap().then(render);
+</script>
+</body>
+</html>
